@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isra Bus | مواصلات جامعة الإسراء</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="logo">🚌</span><span><b>ISRA BUS</b><small>مواصلات جامعة الإسراء</small></span></a>
+  <button class="admin-open" id="adminOpen">دخول المدير</button>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">AL-ISRA UNIVERSITY</span><h1>مواصلاتك الجامعية<br><em>بكل سهولة</em></h1>
+    <p>اختر منطقتك وتعرّف على الباصات المتاحة ومواعيد الذهاب والعودة.</p></div>
+    <div class="hero-art" aria-hidden="true">🚌</div>
+  </section>
+  <section class="search-panel">
+    <div><label for="areaFilter">منطقة السكن</label>
+      <select id="areaFilter"><option value="الكل">كل المناطق</option><option>عمّان</option><option>الزرقاء</option><option>ماركا</option><option>سحاب</option><option>طبربور</option><option>الرصيفة</option></select>
+    </div>
+    <button id="searchBtn" class="primary">عرض الباصات المتاحة</button>
+  </section>
+  <section class="section-head"><div><span class="eyebrow">AVAILABLE TRANSPORT</span><h2>الباصات المتاحة</h2></div><span class="count" id="busCount">0 باص</span></section>
+  <div id="busList" class="bus-grid"><div class="loading">جاري تحميل الباصات...</div></div>
+  <p class="note">ملاحظة: المواعيد الظاهرة بيانات تجريبية للمشروع وليست مواعيد رسمية للجامعة.</p>
+</main>
+<footer>ISRA BUS <span>© 2026</span> | مشروع نظام مواصلات جامعي</footer>
+
+<div class="modal hidden" id="adminModal">
+ <div class="modal-card">
+  <button class="close" id="closeModal" aria-label="إغلاق">×</button>
+  <div id="loginView"><span class="eyebrow">ADMIN AREA</span><h2>دخول المدير</h2><p>هذه المنطقة مخصصة لإدارة المواصلات.</p>
+   <label>كلمة المرور</label><input type="password" id="adminPassword" placeholder="أدخل كلمة المرور">
+   <button class="primary full" id="loginBtn">تسجيل الدخول</button><div class="form-msg" id="loginMsg"></div>
+  </div>
+  <div id="manageView" class="hidden"><span class="eyebrow">MANAGEMENT</span><h2 id="formTitle">إضافة باص</h2>
+   <form id="busForm">
+    <input type="hidden" id="editId">
+    <label>المنطقة</label><select id="busArea" required><option value="">اختر المنطقة</option><option>عمّان</option><option>الزرقاء</option><option>ماركا</option><option>سحاب</option><option>طبربور</option><option>الرصيفة</option></select>
+    <label>رقم الباص</label><input id="busNumber" type="text" placeholder="مثال: 12" required>
+    <div class="two"><div><label>موعد الذهاب</label><input id="goTime" type="time" required></div><div><label>موعد العودة</label><input id="returnTime" type="time" required></div></div>
+    <button class="primary full" type="submit">حفظ البيانات</button><button class="secondary full" type="button" id="cancelEdit">إلغاء التعديل</button>
+   </form>
+   <div class="form-msg" id="manageMsg"></div><button class="logout" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+ </div>
+</div>
+<script src="app.js"></script>
+</body></html>
