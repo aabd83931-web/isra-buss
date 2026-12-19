@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Israa Bus — Project Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --maroon:#9B1B30; --maroon-soft:#F7E9EC; --navy:#1F2A5C; --gray:#6D6E71; --line:#E3E4E8; --bg:#F6F7F9; }
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Inter", "Tajawal", sans-serif; color: #23262d; font-size: 10.4pt; line-height: 1.62; margin: 0; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.35; margin: 0; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px; padding-inline-start: 22px; }
+  li { margin-bottom: 3px; }
+  b, strong { color: #15192b; }
+  .arb { font-family: "Tajawal", sans-serif; direction: rtl; unicode-bidi: isolate; }
+  .en { font-family: "Source Code Pro", monospace; direction: ltr; unicode-bidi: isolate; font-size: .88em; color: var(--navy); background: #EEF0F6; padding: 0 4px; border-radius: 3px; }
+  .muted { color: var(--gray); }
+  .mk { font-size: 1px; color: #fff; }
+
+  /* ---------- chapter headings */
+  .chapter { break-before: page; }
+  h2.ch { font-size: 20pt; font-weight: 800; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 3px solid var(--maroon); display: flex; align-items: baseline; gap: 12px; }
+  h2.ch .num { color: var(--maroon); font-size: 26pt; }
+  h3 { font-size: 13.5pt; margin: 14px 0 6px; color: var(--maroon); break-after: avoid; }
+  h4 { font-size: 12pt; margin: 12px 0 6px; break-after: avoid; }
+
+  /* ---------- cover */
+  .cover { height: 252mm; display: flex; flex-direction: column; position: relative; }
+  .cover .band { height: 14mm; background: var(--maroon); border-radius: 0 0 6px 6px; }
+  .cover .band2 { height: 4mm; background: var(--navy); margin-top: 2mm; border-radius: 3px; }
+  .cover .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cover img.logo { width: 66mm; margin-bottom: 8mm; }
+  .cover .t1 { font-size: 30pt; font-weight: 800; color: var(--navy); }
+  .cover .t2 { font-size: 15pt; color: var(--maroon); font-weight: 700; margin-top: 4mm; }
+  .cover .t3 { font-size: 12.5pt; color: var(--gray); margin-top: 3mm; }
+  .cover table.info { margin-top: 10mm; border-collapse: collapse; font-size: 12pt; min-width: 120mm; }
+  .cover table.info td { padding: 7px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  .cover table.info td:first-child { color: var(--gray); width: 38mm; }
+  .cover .fill { display: inline-block; min-width: 70mm; border-bottom: 1px dotted #9a9ca3; }
+  .cover .foot { text-align: center; color: var(--gray); font-size: 10.5pt; margin-bottom: 6mm; }
+
+  /* ---------- table of contents */
+  .toc h2 { font-size: 21pt; font-weight: 800; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 3px solid var(--maroon); }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 12.5pt; }
+  .toc li .n { color: var(--maroon); font-weight: 800; width: 26px; }
+  .toc li .dots { flex: 1; border-bottom: 1.5px dotted #c4c6cc; transform: translateY(-4px); }
+  .toc li .pg { font-weight: 700; color: var(--navy); min-width: 20px; text-align: right; }
+  .toc li.sub { padding: 2px 0 2px; font-size: 11pt; color: #444; }
+  .toc li.sub .n { font-weight: 500; color: var(--gray); }
+
+  /* ---------- boxes and tables */
+  .box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 10px 0 12px; break-inside: avoid; }
+  .box.maroon { background: var(--maroon-soft); border-color: #E9C9D0; }
+  .box.navy { background: #EEF0F7; border-color: #D3D7E8; }
+  .box h4 { margin-top: 0; }
+  .callout { border-inline-start: 4px solid var(--maroon); padding: 6px 12px; background: var(--maroon-soft); border-radius: 0 6px 6px 0; margin: 10px 0; break-inside: avoid; }
+  table.t { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10.4pt; line-height: 1.55; }
+  table.t th { background: var(--navy); color: #fff; font-weight: 700; padding: 7px 9px; text-align: left; }
+  table.t td { padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr:nth-child(even) td { background: #FAFAFC; }
+  table.t tr { break-inside: avoid; }
+  table.t.c7 td.k { white-space: normal; }
+  table.t.compact { font-size: 9.8pt; line-height: 1.45; }
+  table.t.compact td { padding: 3.5px 8px; } table.t.compact th { padding: 5px 8px; }
+  table.t td.k { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .grid6 .stat b { font-size: 16pt; } .grid6 .stat span { font-size: 8.6pt; line-height: 1.35; display: block; }
+  .stat { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--maroon); border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat b { display: block; font-size: 20pt; color: var(--navy); line-height: 1.2; }
+  .stat span { color: var(--gray); font-size: 10pt; }
+
+  /* ---------- steps and screenshots */
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin: 12px 0 6px; break-inside: avoid; }
+  .step .badge { width: 34px; height: 34px; border-radius: 50%; background: var(--maroon); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14pt; }
+  .step h4 { margin: 2px 0 4px; }
+  figure { margin: 8px 0 14px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px rgba(20,30,60,.08); }
+  figcaption { font-size: 9.6pt; color: var(--gray); margin-top: 5px; }
+  .phones { display: flex; justify-content: center; gap: 14px; margin: 8px 0 14px; break-inside: avoid; }
+  .phones figure { margin: 0; width: 52mm; }
+  .phones figure img { width: 100%; border-radius: 12px; }
+  .wide img { width: 100%; }
+  .wide.s80 img { width: 80%; }
+  .wide.s60 img { width: 60%; }
+
+  /* ---------- state diagram */
+  .sm { margin: 10px 0 6px; break-inside: avoid; }
+  .sm .row { display: grid; grid-template-columns: 1fr 19mm 1fr 19mm 1fr 19mm 1fr 19mm 1fr; align-items: center; }
+  .sm .st { border: 2px solid var(--navy); border-radius: 10px; padding: 6px 4px; text-align: center; background: #fff; }
+  .sm .st b { display: block; color: var(--navy); font-size: 10pt; line-height: 1.3; white-space: nowrap; }
+  .sm .st span { font-family: "Source Code Pro", monospace; font-size: 7.8pt; color: var(--gray); }
+  .sm .st.auto { border-color: #1E8E4E; } .sm .st.done { background: var(--navy); } .sm .st.done b, .sm .st.done span { color: #fff; }
+  .sm .ar { text-align: center; font-size: 8pt; line-height: 1.3; color: #333; }
+  .sm .ar i { display: block; font-style: normal; color: var(--maroon); font-size: 15pt; line-height: 1; }
+  .sm .ar.auto, .sm .ar.auto i { color: #1E8E4E; font-weight: 700; }
+  .sm .start { text-align: center; font-size: 9pt; color: var(--gray); margin-bottom: 4px; }
+  .sm .cancel { margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; border: 2px dashed var(--maroon); border-radius: 10px; padding: 6px 12px; background: var(--maroon-soft); font-size: 9.6pt; }
+  .sm .cancel b { color: var(--maroon); }
+  .rot-page { break-before: page; break-after: page; height: 248mm; position: relative; overflow: hidden; }
+  .rot-page figure { position: absolute; width: 228mm; top: 47%; left: 50%; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); }
+  .rot-page figure img { width: 100%; border: none; box-shadow: none; }
+
+  /* ---------- code */
+  pre { direction: ltr; text-align: left; font-family: "Source Code Pro", monospace; font-size: 8.6pt; line-height: 1.5; background: #1B2140; color: #E6E8F2; border-radius: 8px; padding: 10px 12px; margin: 6px 0 12px; white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: #8C95B8; } pre .k { color: #F28AA0; } pre .s { color: #9BD8A8; } pre .t { color: #8CC7F5; }
+  .console { background: #0E1117; color: #D7DAE0; }
+
+  /* ---------- layers diagram */
+  .layers { direction: ltr; margin: 8px auto 14px; width: 150mm; break-inside: avoid; font-size: 10pt; }
+  .layer { display: grid; grid-template-columns: 36mm 1fr; border: 1.5px solid var(--navy); border-radius: 8px; margin-bottom: 5px; overflow: hidden; }
+  .layer .name { background: var(--navy); color: #fff; font-weight: 700; padding: 6px 8px; display: flex; align-items: center; font-family: "Source Code Pro", monospace; font-size: 9pt; }
+  .layer .body { padding: 5px 10px; }
+  .layer .body .cls { font-family: "Source Code Pro", monospace; color: var(--maroon); font-size: 8.8pt; direction: ltr; unicode-bidi: isolate; }
+  .layer.web { border-color: var(--maroon); } .layer.web .name { background: var(--maroon); }
+  .arrow { text-align: center; color: var(--gray); font-size: 9pt; margin: -2px 0 3px; }
+  .cover table.team { margin-top: 9mm; border-collapse: collapse; font-size: 11pt; width: 140mm; }
+  .cover table.team th { text-align: left; color: var(--gray); font-weight: 600; font-size: 9.5pt; padding: 4px 10px; border-bottom: 2px solid var(--maroon); }
+  .cover table.team td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .cover table.team td.n { color: var(--maroon); font-weight: 800; width: 8mm; }
+  .cover table.team .nm { font-weight: 700; color: var(--navy); display: block; }
+  .cover table.team .arb { color: var(--gray); font-size: 9.5pt; display: block; text-align: left; }
+  .cover table.team .fill { min-width: 34mm; }
+  .cover .sup { margin-top: 7mm; font-size: 12pt; }
+  .cover .sup b { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="band"></div><div class="band2"></div>
+  <div class="mid">
+    <img class="logo" src="img/logo-stacked.png" alt="Israa Bus">
+    <div class="t1">Israa Bus</div>
+    <div class="t2">A Smart Student Transport System for Isra University</div>
+    <div class="t3">C++ Programming — Course Project Documentation</div>
+    <table class="team">
+      <tr><th>#</th><th>Student name</th><th>Student ID</th></tr>
+      <tr><td class="n">1</td><td><span class="nm">Abdulrahman Hasan Murad Daami</span><span class="arb">عبدالرحمن حسن مراد دعمي</span></td><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><td class="n">2</td><td><span class="nm">Rabee Hassan Saeed Abu Hilal</span><span class="arb">ربيع حسان سعيد ابو هلال</span></td><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><td class="n">3</td><td><span class="nm">Emad Mahmoud Yousef Shreim</span><span class="arb">عماد محمود يوسف شريم</span></td><td><span class="fill">&nbsp;</span></td></tr>
+    </table>
+    <div class="sup">Supervised by: <b>Dr. Ali Hajjouj</b> <span class="muted">(<span class="arb">الدكتور علي حجوج</span>)</span></div>
+    <table class="info">
+      <tr><td>Course</td><td>C++ Programming</td></tr>
+      <tr><td>Academic year</td><td>2026 / 2027</td></tr>
+    </table>
+  </div>
+  <div class="foot">Isra University — December 2026</div>
+</section>
+
+<!-- ============================================================ TOC -->
+<section class="toc chapter">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><span class="n">1</span><span>Introduction: Idea, Problem and Objectives</span><span class="dots"></span><span class="pg" data-for="s1"></span></li>
+    <li><span class="n">2</span><span>System Overview</span><span class="dots"></span><span class="pg" data-for="s2"></span></li>
+    <li><span class="n">3</span><span>What the System Does: A Complete Walkthrough</span><span class="dots"></span><span class="pg" data-for="s3"></span></li>
+    <li><span class="n">4</span><span>Transport Manager Dashboard Guide</span><span class="dots"></span><span class="pg" data-for="s4"></span></li>
+    <li><span class="n">5</span><span>Algorithms and Smart Logic</span><span class="dots"></span><span class="pg" data-for="s5"></span></li>
+    <li><span class="n">6</span><span>Software Design and File Structure</span><span class="dots"></span><span class="pg" data-for="s6"></span></li>
+    <li><span class="n">7</span><span>C++ Concepts Applied in the Project</span><span class="dots"></span><span class="pg" data-for="s7"></span></li>
+    <li><span class="n">8</span><span>UML Diagrams</span><span class="dots"></span><span class="pg" data-for="s8"></span></li>
+    <li><span class="n">9</span><span>Code Examples with Explanation</span><span class="dots"></span><span class="pg" data-for="s9"></span></li>
+    <li><span class="n">10</span><span>Data Storage and Security</span><span class="dots"></span><span class="pg" data-for="s10"></span></li>
+    <li><span class="n">11</span><span>Application Programming Interface (API)</span><span class="dots"></span><span class="pg" data-for="s11"></span></li>
+    <li><span class="n">12</span><span>Testing (Unit Tests)</span><span class="dots"></span><span class="pg" data-for="s12"></span></li>
+    <li><span class="n">13</span><span>Running and Deployment</span><span class="dots"></span><span class="pg" data-for="s13"></span></li>
+    <li><span class="n">14</span><span>Limitations, Future Work and Conclusion</span><span class="dots"></span><span class="pg" data-for="s14"></span></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">1</span>Introduction<span class="mk">@@s1@@</span></h2>
+
+  <h3>1.1 The idea</h3>
+  <p><b>Israa Bus</b> is a web system that organizes student transport at Isra University. It connects three parties: the <b>student</b> who needs a bus, the <b>transport manager</b> who assigns buses, and the <b>driver</b> who runs the trip. The student presses a single button, “I need a bus” (<span class="arb">أحتاج باص</span>), with no login at all. The request appears immediately on the transport manager's dashboard together with the number of students waiting on every line. The manager sends the right bus, and the student follows it live until it arrives.</p>
+  <p>The back end is written entirely in <b>C++17</b>. It is a web server that receives requests, applies the business rules and stores the data. The user interfaces are written in HTML, CSS and JavaScript. They are in Arabic, because the system is used by the university's students and staff, and their design follows the university's identity colours: maroon, gray and navy.</p>
+
+  <h3>1.2 The problem</h3>
+  <ul>
+    <li>The <b>student</b> does not know whether a bus will come to their area or when it will arrive, so they wait in the street without information.</li>
+    <li>The <b>transport manager</b> does not know how many students are actually waiting in each area. A nearly empty bus may be sent to one area while another area with many students is left waiting.</li>
+    <li>The <b>driver</b> has no clear rule for how long to wait at a stop, so they may wait too long or leave too early.</li>
+    <li>The fixed bus timetable does not reflect real demand, which changes from day to day and from hour to hour.</li>
+  </ul>
+
+  <h3>1.3 Objectives</h3>
+  <ol>
+    <li>Let a student request a bus with one button, without an account or password.</li>
+    <li>Show the transport manager the number of waiting students on every line in real time, with a <b>smart suggestion</b> for the best bus.</li>
+    <li>Show the student the bus status, “needs a quarter of an hour to arrive” with a countdown, and the bus position on a map.</li>
+    <li>Apply an <b>automatic 10-minute wait</b> when the bus arrives, after which the bus departs on its own.</li>
+    <li>Give the administration reports and statistics that help adjust the timetable to real demand.</li>
+    <li>Apply object-oriented programming and modern C++ to a real, working system.</li>
+  </ol>
+
+  <h3>1.4 Scope</h3>
+  <p>The system ships with <b>47 lines</b> taken from the official “Bus Movement and Trip Timetable for the 2026–2027 Academic Year”. Each line has its stops in order and its departure times. The transport manager can edit lines and times, and add buses and drivers, from the dashboard.</p>
+  <div class="grid6" style="margin-top:12px">
+    <div class="stat"><b>3</b><span>interfaces</span></div>
+    <div class="stat"><b>47</b><span>official lines</span></div>
+    <div class="stat"><b>38</b><span>C++ files</span></div>
+    <div class="stat"><b>≈ 3,700</b><span>lines of C++</span></div>
+    <div class="stat"><b>17</b><span>tests, 113 checks</span></div>
+    <div class="stat"><b>30+</b><span>API endpoints</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">2</span>System Overview<span class="mk">@@s2@@</span></h2>
+
+  <h3>2.1 Users and permissions</h3>
+  <table class="t compact">
+    <tr><th>Interface</th><th>Address</th><th>Login</th><th>What the user does</th></tr>
+    <tr><td class="k">Student</td><td><span class="en">/</span></td><td>No</td><td>Chooses their line, presses “I need a bus”, then follows the bus status, countdowns and map. Can cancel the request.</td></tr>
+    <tr><td class="k">Driver</td><td><span class="en">/driver.html</span></td><td>Yes</td><td>Sees their assigned trip, presses “Departed”, “Arrived”, then “Students delivered”, and shares their GPS location.</td></tr>
+    <tr><td class="k">Transport manager</td><td><span class="en">/admin.html</span></td><td>Yes</td><td>Follows requests, sends buses, manages lines, buses and drivers, and sees the live map, reports, activity log and settings.</td></tr>
+  </table>
+  <p>Permissions are defined in the code for each user type: the transport manager can do everything except operate trips, and a driver can only operate <b>their own</b> trips. Anything else is rejected by the server.</p>
+
+  <h3>2.2 Technologies</h3>
+  <table class="t compact">
+    <tr><th style="width:21%">Part</th><th style="width:31%">Technology</th><th>Notes</th></tr>
+    <tr><td class="k">Server (back end)</td><td>C++17</td><td>A multithreaded web server built entirely in C++.</td></tr>
+    <tr><td class="k">HTTP library</td><td><span class="en">cpp-httplib</span></td><td>Header-only library for receiving HTTP requests.</td></tr>
+    <tr><td class="k">JSON</td><td><span class="en">nlohmann/json</span></td><td>Converts objects to and from JSON.</td></tr>
+    <tr><td class="k">Testing</td><td><span class="en">doctest</span></td><td>A lightweight unit-testing framework.</td></tr>
+    <tr><td class="k">Interfaces</td><td>HTML / CSS / JavaScript</td><td>No framework; Arabic right-to-left, responsive on phones.</td></tr>
+    <tr><td class="k">Maps</td><td>Leaflet + OpenStreetMap</td><td>Shows the live bus position.</td></tr>
+    <tr><td class="k">Data storage</td><td><span class="en">data.json</span> file</td><td>Safe saving, with automatic upgrade of older file formats.</td></tr>
+    <tr><td class="k">Build</td><td>CMake / MinGW / Visual Studio</td><td>Windows, Linux and macOS; Dockerfile for online deployment.</td></tr>
+  </table>
+
+  <h3>2.3 How the parts communicate</h3>
+  <p>Each interface is a web page that talks to the server through HTTP requests in JSON format, asking for the latest state every 4 seconds. Inside the server, a separate thread runs every second to send off buses whose waiting time has ended.</p>
+  <div class="box navy">
+    <h4>Trip life cycle</h4>
+    <p style="margin:0">Student request → <b>Assigned</b> → <b>En route</b> (15-minute countdown) → <b>Waiting</b> at the stop (10-minute countdown) → <b>Departed</b> (automatically) → <b>Completed</b>. The manager can <b>cancel</b> a trip as long as it has not left the area yet, and its students go back to the waiting list.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">3</span>What the System Does: A Complete Walkthrough<span class="mk">@@s3@@</span></h2>
+  <p>This chapter explains what happens in the system from the moment a student presses the button until they reach the university. The screenshots below were taken from the running system during a test in which 16 students requested buses on several lines. We follow one student on the <b>Sahab</b> (<span class="arb">سحاب</span>) line step by step. The interface text is in Arabic; the captions explain each screen.</p>
+
+  <div class="step"><div class="badge">1</div><div>
+    <h4>The student opens the site and chooses their line</h4>
+    <p>All lines appear as circles, each showing the number of waiting students and the time of the next trip. The student can search by area or stop name. The choice is saved on the device, so the student does not have to choose again.</p>
+  </div></div>
+  <div class="step"><div class="badge">2</div><div>
+    <h4>The student presses “I need a bus”</h4>
+    <p>There is one big button. The device sends its own random identifier (device ID) with the line number, so a student is not counted twice if they press more than once. Under the button the student sees how many students are waiting in their area, plus the line's times and stops.</p>
+  </div></div>
+  <div class="step"><div class="badge">3</div><div>
+    <h4>The request is registered</h4>
+    <p>A “Your request has been registered” message appears with the student's position in the queue (for example 7 of 7), and a progress bar shows the current stage of the trip. The student can cancel the request at any time.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s1-lines.jpg"><figcaption>(1) Choosing a line</figcaption></figure>
+    <figure><img src="img/s2-button.jpg"><figcaption>(2) The “I need a bus” button</figcaption></figure>
+    <figure><img src="img/s3-pending.jpg"><figcaption>(3) Request registered</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">4</div><div>
+    <h4>The transport manager sees the requests and the smart suggestions</h4>
+    <p>The dispatch board shows a card for each line with the number of waiting students. At the top, the <b>smart suggestions</b> panel ranks the lines by priority and suggests the best bus for each one. In the example: “Send bus 7 (25 seats) to Sahab” with priority 70 because 7 students are waiting, then “Send bus 12 to Madaba East” with priority 40. The manager presses “Apply”, or picks a bus manually and presses “Send bus”.</p>
+  </div></div>
+  <figure class="wide"><img src="img/a2-board.jpg"><figcaption>Dispatch board: statistics at the top, smart suggestions, and line cards with waiting counts</figcaption></figure>
+
+  <div class="step"><div class="badge">5</div><div>
+    <h4>Bus assigned: the student and the driver see the trip</h4>
+    <p>When the bus is sent, it takes the oldest waiting students on the line up to its number of seats. The student sees “A bus has been assigned to you” with the bus number, the driver's name and phone, and the number of riders. After logging in, the driver sees the trip card and a big “Departed towards Sahab” button. The buttons are deliberately large so the driver can press them easily and safely.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s4-assigned.jpg"><figcaption>Student: bus assigned</figcaption></figure>
+    <figure><img src="img/d0-login.jpg"><figcaption>Driver: login</figcaption></figure>
+    <figure><img src="img/d1-trip.jpg"><figcaption>Driver: trip card</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">6</div><div>
+    <h4>The driver departs: “needs a quarter of an hour to arrive”</h4>
+    <p>When the driver presses “Departed”, the trip becomes “En route”. The student sees “The bus is on its way to you. It left and needs 15 minutes to arrive” with a countdown. The arrival time can be set per line. At the same time, the driver's phone starts sending its location (GPS) every 10 seconds, and the bus appears on a map for the student and the manager.</p>
+  </div></div>
+  <div class="step"><div class="badge">7</div><div>
+    <h4>Arrival and the automatic 10-minute wait</h4>
+    <p>When the driver presses “Arrived at the area”, an <b>automatic 10-minute waiting countdown</b> starts and is shown in green to the student and the driver. When it ends, <b>the bus departs automatically</b> towards the university, without anyone pressing a button. This is done by a thread that runs inside the server every second. The waiting time can be changed in the settings.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s5-enroute.jpg"><figcaption>Student: bus on the way (15 min)</figcaption></figure>
+    <figure><img src="img/d3-waiting.jpg"><figcaption>Driver: waiting countdown</figcaption></figure>
+    <figure><img src="img/s6-waiting.jpg"><figcaption>Student: bus arrived (10 min)</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">8</div><div>
+    <h4>Completing the trip</h4>
+    <p>After the students reach the university, the driver presses “Students delivered to the university”. The trip is recorded in the log and the reports with all its times: request, dispatch, departure, arrival, leaving the stop and completion.</p>
+  </div></div>
+
+  <div class="box maroon">
+    <h4>Other cases the system handles</h4>
+    <ul style="margin-bottom:0">
+      <li><b>Joining a bus on its way:</b> if a student presses the button while a bus is already heading to their line with a free seat, they are added to it immediately without waiting for a new dispatch.</li>
+      <li><b>Student cancels:</b> the student can cancel the request, and they are removed from the waiting list or from the trip.</li>
+      <li><b>Trip cancelled:</b> if the manager cancels a trip, its students return to the waiting list in their original order.</li>
+      <li><b>Wrong order:</b> if the driver presses “Arrived” before “Departed”, the system refuses with the message “You must press ‘Departed’ before ‘Arrived’”.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">4</span>Transport Manager Dashboard Guide<span class="mk">@@s4@@</span></h2>
+  <p>The transport manager's dashboard has four indicators at the top: waiting students, running trips, available buses and number of drivers. Below them are eight tabs, explained here.</p>
+
+  <h3>4.1 Login</h3>
+  <p>The manager logs in with a username and password. Passwords are never stored as plain text, only as a salted SHA-256 hash. The session expires automatically after 12 hours.</p>
+  <figure class="wide s60"><img src="img/a1-login.jpg"><figcaption>Transport manager login</figcaption></figure>
+
+  <h3>4.2 Lines and times</h3>
+  <p>Add a new line or edit an existing one: the line name, the <b>route</b> (one stop per line), the <b>departure times</b> separated by commas, and the <b>travel time</b> in minutes. The system sorts the times and removes duplicates automatically. Times are written like the official timetable: 6:00 to 11:59 means morning and 12:00 to 5:59 means afternoon, so 01:00 means 1 PM.</p>
+  <figure class="wide"><img src="img/a3-areas.jpg"><figcaption>Lines and times tab</figcaption></figure>
+
+  <h3>4.3 Buses</h3>
+  <p>Add a bus: its number, its seats (1 to 100), the line it runs on, and its driver. Each bus shows whether it is available or on a trip.</p>
+  <figure class="wide"><img src="img/a3-buses.jpg"><figcaption>Buses tab</figcaption></figure>
+
+  <h3>4.4 Drivers</h3>
+  <p>Add a driver: name, phone, username and password. When a driver is deleted, all their open sessions are ended immediately.</p>
+  <figure class="wide"><img src="img/a3-drivers.jpg"><figcaption>Drivers tab</figcaption></figure>
+
+  <h3>4.5 Trips and the live map</h3>
+  <p>This tab shows all running trips with their status and countdowns, and a <b>live map</b> with every bus that shares its location. The manager can also cancel or finish a trip here.</p>
+  <figure class="wide"><img src="img/a4-trips.jpg"><figcaption>The live map. Note: street tiles are missing in this screenshot because it was taken on a machine without internet access; they appear normally when online.</figcaption></figure>
+
+  <h3>4.6 Reports</h3>
+  <p>Reports for a period the manager chooses (today, week, month or all time): number of requests, trips and students transported, <b>average student waiting time</b>, <b>average bus arrival time</b> compared with the expected time, the <b>peak hour</b>, the <b>most requested lines</b>, and the distribution of requests over the hours of the day. The report can be <b>exported to Excel</b> as a CSV file.</p>
+  <figure class="wide"><img src="img/a4-reports.jpg"><figcaption>Reports tab (numbers from a short test run)</figcaption></figure>
+
+  <h3>4.7 Activity log</h3>
+  <p>Every operation is recorded with its time and the person who did it, for example “Sent bus 7 to the Sahab line with 7 students”, “Bus 7 departed towards Sahab” and “Bus 7 arrived at Sahab”. Automatic departures are recorded under the name “System”: “The waiting time ended and bus 7 departed from Sahab”. The log is also saved to the file <span class="en">logs/israa_bus.log</span>.</p>
+  <figure class="wide"><img src="img/a4-activity.jpg"><figcaption>Activity log</figcaption></figure>
+
+  <h3>4.8 Settings</h3>
+  <p>Change the <b>automatic waiting time</b> (10 minutes by default) and the transport manager's password.</p>
+  <figure class="wide"><img src="img/a4-settings.jpg"><figcaption>Settings</figcaption></figure>
+
+  <h3>4.9 The server console menu</h3>
+  <p>When the server starts, its window shows a text menu (console menu) for following the system without a browser. This is real output from the running server:</p>
+<pre class="console">========== Israa Bus - Console ==========
+  1) Summary
+  2) Waiting students per line
+  3) Running trips
+  4) Buses
+  5) Activity log (last 15)
+  6) Today's report
+  7) Save data now
+  0) Stop the server
+=========================================
+Web: http://localhost:8080/   choose&gt; 1
+
+Lines: 47 | Buses: 2 | Drivers: 2
+Waiting students: 9 | Running trips: 1 | Wait time: 10 min</pre>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">5</span>Algorithms and Smart Logic<span class="mk">@@s5@@</span></h2>
+
+  <h3>5.1 Smart dispatch suggestions</h3>
+  <p>The <span class="en">DispatchAdvisor</span> class does this in two stages.</p>
+  <h4>Stage 1: ranking lines by priority</h4>
+  <p>Every line with waiting students gets a priority score:</p>
+  <div class="box navy" style="text-align:center; font-size:11.5pt">
+    priority = (students × 10) + minutes the oldest student has waited (max 60) + (30 − minutes until the next scheduled trip)
+    <div class="muted" style="font-size:9.5pt">The last part is added only when the next trip in the timetable is within 30 minutes.</div>
+  </div>
+  <p>The lines are pushed into a <span class="en">std::priority_queue</span>, so the most urgent line comes out first. In the chapter 3 example, Sahab had 7 students and scored 70, and Madaba East had 4 students and scored 40.</p>
+  <h4>Stage 2: choosing the bus (best fit)</h4>
+  <p>For each line in order, the best <b>available</b> bus is chosen: one that has a driver, and neither the bus nor its driver is on another trip. Preference order:</p>
+  <ol>
+    <li>A bus that serves this line.</li>
+    <li>A bus with enough seats for all the students.</li>
+    <li>Among the buses that fit, the <b>smallest</b>, so a big bus is not wasted. If no bus fits, the <b>largest</b> is chosen.</li>
+  </ol>
+  <p>The same bus is never suggested for two lines at the same time.</p>
+
+  <h3>5.2 Automatic departure after 10 minutes</h3>
+  <p>The <span class="en">Scheduler</span> class runs a background thread that calls <span class="en">TransportService::tick()</span> every second. This function goes over every trip in the “Waiting” state. If its waiting time has ended, the trip is switched to “Departed” and the event is written to the activity log. The thread uses a <span class="en">condition_variable</span> to sleep between rounds without using the CPU, and to stop immediately when the program closes.</p>
+
+  <h3>5.3 Preventing spam without logins</h3>
+  <p>Students do not log in, so there are two layers of protection:</p>
+  <ul>
+    <li><b>Device ID:</b> every device has a random identifier stored on it. One device cannot have more than one request at the same time.</li>
+    <li><b>Rate limiter:</b> at most 40 requests from the same network address (IP) every 10 minutes, using a <b>sliding window</b> algorithm with a <span class="en">std::deque</span> per address. Extra requests are rejected with code 429. When the site runs behind a proxy on the internet, the system reads the student's real address from the header that carries it.</li>
+  </ul>
+
+  <h3>5.4 Computing the next departure</h3>
+  <p>The official timetable writes times in 12-hour format without AM/PM. The system therefore treats 6:00–11:59 as morning and 12:00–5:59 as afternoon, so 01:00 becomes 13:00. With this rule, times are sorted and the nearest upcoming time is found. It is highlighted in maroon for the student, and past times are crossed out.</p>
+
+  <h3>5.5 Taking students from the waiting list</h3>
+  <p>When a bus is sent to a line, the line's requests are sorted by request time (<span class="en">std::stable_sort</span>), and the bus takes the oldest students up to its number of seats. The rest keep waiting for the next bus, in the same order.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">6</span>Software Design and File Structure<span class="mk">@@s6@@</span></h2>
+
+  <h3>6.1 Layered architecture</h3>
+  <p>The server is divided into layers, and each layer depends only on the layers below it. This makes the code easier to understand, change and test. For example, the core classes (models) know nothing about the web, so they are tested without running a server.</p>
+  <div class="layers">
+    <div class="layer web"><div class="name">public/</div><div class="body">Student, driver and manager pages (HTML/CSS/JS), talking to the server over HTTP + JSON</div></div>
+    <div class="arrow">▼</div>
+    <div class="layer"><div class="name">server/</div><div class="body"><span class="cls">ApiServer</span>: receives requests, checks permissions, turns errors into HTTP codes</div></div>
+    <div class="layer"><div class="name">services/</div><div class="body"><span class="cls">TransportService</span>: business logic · <span class="cls">DispatchAdvisor</span>: smart suggestions · <span class="cls">ReportService</span>: reports · <span class="cls">AuthService</span>: login and sessions</div></div>
+    <div class="layer"><div class="name">storage/</div><div class="body"><span class="cls">Database</span>: data in memory, saving and loading data.json, read/write locks</div></div>
+    <div class="layer"><div class="name">models/</div><div class="body"><span class="cls">Area · Bus · Trip · User / Admin / Driver · Records</span>: the core entities</div></div>
+    <div class="layer"><div class="name">core/</div><div class="body"><span class="cls">Repository&lt;T&gt; · Errors · Logger · RateLimiter · Scheduler · TimeUtils · Sha256</span>: general tools</div></div>
+    <div class="layer"><div class="name">cli/</div><div class="body"><span class="cls">ConsoleMenu</span>: the text menu in the server window</div></div>
+  </div>
+
+  <h3>6.2 File structure</h3>
+<pre>israa-bus/
+├── backend/
+│   ├── include/ib/          header files (.h)
+│   │   ├── core/            Repository, Errors, Logger, RateLimiter, Scheduler, TimeUtils, Sha256
+│   │   ├── models/          Area, Bus, Trip, User (Admin, Driver), Records
+│   │   ├── services/        TransportService, DispatchAdvisor, ReportService, AuthService
+│   │   ├── storage/         Database
+│   │   ├── server/          ApiServer
+│   │   ├── cli/             ConsoleMenu
+│   │   └── data/            DefaultLines  (the 47 official lines, 2026-2027)
+│   ├── src/                 implementation files (.cpp) + main.cpp
+│   ├── tests/test_main.cpp  unit tests
+│   ├── third_party/         cpp-httplib, nlohmann/json, doctest
+│   └── CMakeLists.txt
+├── public/                  index.html (student), driver.html, admin.html, assets/
+├── docs/                    documentation and UML diagrams
+├── windows/                 israa_bus.exe, israa_tests.exe
+├── Dockerfile, render.yaml  deploy on a cloud server
+└── start-windows.bat, share-link-windows.bat, build-*.bat/.sh</pre>
+
+  <h3>6.3 The path of an “I need a bus” request through the code</h3>
+  <ol>
+    <li>The browser sends <span class="en">POST /api/student/request</span> with the device ID and the line number.</li>
+    <li><span class="en">ApiServer</span> takes a <b>write lock</b> on the data and calls <span class="en">TransportService::requestBus</span>.</li>
+    <li><span class="en">RateLimiter::allow</span> checks that the network address has not exceeded the limit.</li>
+    <li>If a bus is coming on the same line with a free seat, the student is added to it (<span class="en">Trip::addRider</span>). Otherwise they are added to the waiting list.</li>
+    <li>The operation is logged, <span class="en">Database::save</span> writes the file, the lock is released and the browser receives a JSON reply.</li>
+    <li>The manager's dashboard polls every 4 seconds, so the request appears and <span class="en">DispatchAdvisor</span> recomputes the suggestions.</li>
+  </ol>
+
+  <h3>6.4 Design patterns</h3>
+  <table class="t compact">
+    <tr><th>Pattern</th><th>Where</th><th>Benefit</th></tr>
+    <tr><td class="k">Singleton</td><td><span class="en">Logger</span></td><td>One logging instance for the whole program.</td></tr>
+    <tr><td class="k">Factory Method</td><td><span class="en">User::fromJson</span></td><td>Creates an Admin or a Driver from the stored data.</td></tr>
+    <tr><td class="k">Repository</td><td><span class="en">Repository&lt;T&gt;</span></td><td>One way to add, find and remove every kind of data.</td></tr>
+    <tr><td class="k">State Machine</td><td><span class="en">Trip</span></td><td>Blocks illogical moves between trip states.</td></tr>
+    <tr><td class="k">PIMPL</td><td><span class="en">ApiServer</span></td><td>Hides the HTTP library from the rest of the project, so builds are faster.</td></tr>
+    <tr><td class="k">RAII</td><td><span class="en">Scheduler</span>, locks</td><td>Resources are released automatically, even when an exception is thrown.</td></tr>
+    <tr><td class="k">Dependency Injection</td><td><span class="en">main.cpp</span></td><td>Each service receives what it needs in its constructor, so it is easy to test.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">7</span>C++ Concepts Applied in the Project<span class="mk">@@s7@@</span></h2>
+  <p>The table shows where each concept from the course is applied in the code, and what it does in the project.</p>
+  <table class="t compact c7">
+    <tr><th style="width:25%">Concept</th><th style="width:31%">Where in the code</th><th>What it does</th></tr>
+    <tr><td class="k">Classes and encapsulation</td><td><span class="en">Area</span>, <span class="en">Bus</span>, <span class="en">Trip</span></td><td>Data is <span class="en">private</span> and changed only through functions that validate the values and throw <span class="en">ValidationError</span>.</td></tr>
+    <tr><td class="k">Inheritance</td><td><span class="en">models/User.h</span></td><td><span class="en">Admin</span> and <span class="en">Driver</span> inherit from <span class="en">User</span>.</td></tr>
+    <tr><td class="k">Abstract class, pure virtual</td><td><span class="en">User::role()</span>, <span class="en">User::can()</span></td><td>A <span class="en">User</span> cannot be created directly; it must be a manager or a driver.</td></tr>
+    <tr><td class="k">Polymorphism</td><td><span class="en">AuthService::require</span></td><td>Calls <span class="en">user.can(permission)</span> through a <span class="en">User&amp;</span> reference, and each type answers according to its permissions.</td></tr>
+    <tr><td class="k">override and final</td><td><span class="en">Driver::toJson()</span>, <span class="en">class Admin final</span></td><td>Redefines parent functions and calls the parent version; prevents inheriting from a final class.</td></tr>
+    <tr><td class="k">dynamic_cast</td><td><span class="en">Database::findDriver</span></td><td>Checks that a user really is a driver, returning <span class="en">nullptr</span> otherwise.</td></tr>
+    <tr><td class="k">Custom exceptions</td><td><span class="en">core/Errors.h</span></td><td>An error hierarchy derived from <span class="en">std::runtime_error</span>; each error has its own HTTP code through a virtual function.</td></tr>
+    <tr><td class="k">Class template</td><td><span class="en">Repository&lt;T&gt;</span></td><td>One class serves lines, buses, trips and users.</td></tr>
+    <tr><td class="k">Function template overloading</td><td><span class="en">entityId(const T&amp;)</span>, <span class="en">entityId(unique_ptr&lt;T&gt;)</span></td><td>The same code works with values and with smart pointers.</td></tr>
+    <tr><td class="k">Variadic templates, fold expression</td><td><span class="en">Logger::info(Args&amp;&amp;...)</span></td><td>Joins any number of values into one message: <span class="en">(os &lt;&lt; ... &lt;&lt; args)</span>.</td></tr>
+    <tr><td class="k">enum class, state machine</td><td><span class="en">TripStatus</span></td><td>Trip states as a type-safe enum; any wrong move throws <span class="en">ConflictError</span>.</td></tr>
+    <tr><td class="k">Smart pointers</td><td><span class="en">unique_ptr&lt;User&gt;</span>, <span class="en">unique_ptr&lt;Impl&gt;</span></td><td>No manual <span class="en">new/delete</span>, no memory leaks and no object slicing.</td></tr>
+    <tr><td class="k">RAII</td><td><span class="en">~Scheduler()</span>, <span class="en">lock_guard</span>, <span class="en">shared_lock</span></td><td>Resources and locks are released automatically.</td></tr>
+    <tr><td class="k">Multithreading</td><td><span class="en">Scheduler</span>, server thread in <span class="en">main</span></td><td>A thread for automatic departure, threads for requests, and a thread for the console menu.</td></tr>
+    <tr><td class="k">condition_variable</td><td><span class="en">Scheduler::loop</span></td><td>Sleeps between rounds and wakes up immediately on stop.</td></tr>
+    <tr><td class="k">shared_mutex</td><td><span class="en">Database::readLock/writeLock</span></td><td>Many readers at once, one writer alone, so there are no race conditions.</td></tr>
+    <tr><td class="k">std::atomic</td><td><span class="en">main.cpp</span>, <span class="en">ApiServer</span></td><td>Variables shared between threads without a lock.</td></tr>
+    <tr><td class="k">STL containers</td><td><span class="en">vector</span>, <span class="en">deque</span>, <span class="en">unordered_map</span>, <span class="en">map</span>, <span class="en">set</span></td><td>Entities, the activity log, sessions and rate-limiter windows.</td></tr>
+    <tr><td class="k">priority_queue, operator overloading</td><td><span class="en">DispatchAdvisor</span>, <span class="en">Demand::operator&lt;</span></td><td>Ranks lines by priority.</td></tr>
+    <tr><td class="k">Lambdas, STL algorithms</td><td><span class="en">find_if</span>, <span class="en">remove_if</span>, <span class="en">count_if</span>, <span class="en">stable_sort</span>, <span class="en">max_element</span>, <span class="en">any_of</span></td><td>Short, clear searching, sorting and counting in every service.</td></tr>
+    <tr><td class="k">C++17 features</td><td><span class="en">std::optional</span>, <span class="en">std::filesystem</span>, structured bindings</td><td>Optional GPS position, file handling, and <span class="en" style="white-space:nowrap">auto [from, to]</span>.</td></tr>
+    <tr><td class="k">File I/O</td><td><span class="en">Database</span>, <span class="en">Logger</span>, <span class="en">ReportService</span></td><td>Safe JSON saving, a log file and CSV export.</td></tr>
+    <tr><td class="k">const and noexcept</td><td>All getters</td><td>Guarantees the object is not modified, and marks functions that never throw.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">8</span>UML Diagrams<span class="mk">@@s8@@</span></h2>
+
+  <h3>8.1 Class diagram</h3>
+  <p>The diagram shows the main classes and their relationships: inheritance from <span class="en">User</span>, the <span class="en">Repository&lt;T&gt;</span> template used by <span class="en">Database</span>, and the services that depend on the database. <b>It is shown full size, in landscape, at the end of this chapter.</b></p>
+
+  <h3>8.2 Exception hierarchy</h3>
+  <p>Every expected error derives from <span class="en">AppError</span> and overrides <span class="en">httpStatus()</span>. The server layer catches <span class="en">const AppError&amp;</span> once and replies with the right code and message.</p>
+  <figure class="wide s80"><img src="img/errors-diagram.svg" style="border:none; box-shadow:none"><figcaption>Exception hierarchy</figcaption></figure>
+  <table class="t compact">
+    <tr><th>Exception</th><th>HTTP code</th><th>Example</th></tr>
+    <tr><td class="k">ValidationError</td><td>400</td><td>Seat count outside 1–100</td></tr>
+    <tr><td class="k">AuthError</td><td>401</td><td>Wrong password or expired session</td></tr>
+    <tr><td class="k">ForbiddenError</td><td>403</td><td>A driver trying to send a bus</td></tr>
+    <tr><td class="k">NotFoundError</td><td>404</td><td>“Trip not found”</td></tr>
+    <tr><td class="k">ConflictError</td><td>409</td><td>Pressing “Arrived” before “Departed”</td></tr>
+    <tr><td class="k">TooManyRequestsError</td><td>429</td><td>Too many requests from the same network</td></tr>
+  </table>
+
+  <h3>8.3 Trip state diagram</h3>
+  <p>A trip starts when the transport manager sends a bus, and moves through the states in order. The green transition happens <b>automatically</b> inside the server; the others happen at the press of a button.</p>
+  <div class="sm">
+    <div class="start">● Transport manager sends the bus</div>
+    <div class="row">
+      <div class="st"><b>Assigned</b><span>Assigned</span></div>
+      <div class="ar"><i>→</i>“Departed”</div>
+      <div class="st"><b>En route</b><span>EnRoute</span></div>
+      <div class="ar"><i>→</i>“Arrived”</div>
+      <div class="st"><b>Waiting</b><span>Waiting</span></div>
+      <div class="ar auto"><i>→</i>auto, 10 min</div>
+      <div class="st auto"><b>Departed</b><span>Departed</span></div>
+      <div class="ar"><i>→</i>“Delivered”</div>
+      <div class="st done"><b>Completed</b><span>Completed</span></div>
+    </div>
+    <div class="cancel"><div><b>Cancelled:</b> the transport manager can cancel a trip while it is Assigned, En route or Waiting, and its students return to the waiting list.</div><div class="muted" style="font-size:8.5pt">Any other move → ConflictError (409)</div></div>
+  </div>
+
+  <div class="rot-page">
+    <figure><img src="img/class-diagram.svg"></figure>
+    <div style="position:absolute; bottom:0; width:100%; text-align:center" class="muted">Class diagram: rotate the page to read it</div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">9</span>Code Examples with Explanation<span class="mk">@@s9@@</span></h2>
+
+  <h3>9.1 Inheritance and polymorphism: User, Admin and Driver</h3>
+  <p><span class="en">User</span> is an abstract class with pure <span class="en">virtual</span> functions (<span class="en">= 0</span>). Each derived class defines its permissions in <span class="en">can()</span>: the manager can do everything except drive, and the driver can only drive.</p>
+<pre><span class="k">class</span> <span class="t">User</span> {
+<span class="k">public</span>:
+    <span class="k">virtual</span> ~User() = <span class="k">default</span>;
+    <span class="k">virtual</span> Role role() <span class="k">const noexcept</span> = 0;
+    <span class="k">virtual bool</span> can(Permission p) <span class="k">const noexcept</span> = 0;
+    <span class="k">virtual</span> size_t minPasswordLength() <span class="k">const noexcept</span> { <span class="k">return</span> 4; }
+    <span class="c">/// Factory method: creates an Admin or a Driver depending on j["role"].</span>
+    <span class="k">static</span> std::unique_ptr&lt;User&gt; fromJson(<span class="k">const</span> json&amp; j);
+    ...
+};
+
+<span class="k">class</span> <span class="t">Admin</span> <span class="k">final</span> : <span class="k">public</span> User {
+    <span class="k">bool</span> can(Permission p) <span class="k">const noexcept override</span> { <span class="k">return</span> p != Permission::DriveTrips; }
+    size_t minPasswordLength() <span class="k">const noexcept override</span> { <span class="k">return</span> 6; }
+};
+
+<span class="k">class</span> <span class="t">Driver</span> <span class="k">final</span> : <span class="k">public</span> User {
+    <span class="k">bool</span> can(Permission p) <span class="k">const noexcept override</span> { <span class="k">return</span> p == Permission::DriveTrips; }
+};</pre>
+
+  <h3>9.2 Trip states (state machine)</h3>
+  <p>Each transition first checks the current state through <span class="en">require</span>. If it is wrong, it throws <span class="en">ConflictError</span> with an Arabic message that reaches the user. The messages below mean “The trip has already started or was cancelled” and “You must press ‘Departed’ before ‘Arrived’”.</p>
+<pre><span class="k">void</span> Trip::start(Ms now) {
+    require(TripStatus::Assigned, <span class="s">"الرحلة بدأت مسبقاً أو تم إلغاؤها"</span>);
+    status_ = TripStatus::EnRoute;
+    startedAt_ = now;
+}
+<span class="k">void</span> Trip::arrive(Ms now) {
+    require(TripStatus::EnRoute, <span class="s">"يجب الضغط على «انطلقت» قبل «وصلت»"</span>);
+    status_ = TripStatus::Waiting;
+    arrivedAt_ = now;
+}
+<span class="k">bool</span> Trip::departIfDue(Ms now) {          <span class="c">// called every second by the Scheduler</span>
+    <span class="k">if</span> (status_ != TripStatus::Waiting || now &lt; departureTime()) <span class="k">return false</span>;
+    status_ = TripStatus::Departed;
+    departedAt_ = departureTime();
+    <span class="k">return true</span>;
+}</pre>
+
+  <h3>9.3 The background thread (Scheduler)</h3>
+  <p>The thread sleeps for one second using a <span class="en">condition_variable</span>, but wakes up immediately when asked to stop. Any exception inside the task is logged and does not stop the program.</p>
+<pre><span class="k">void</span> Scheduler::loop() {
+    std::unique_lock&lt;std::mutex&gt; lock(mutex_);
+    <span class="k">while</span> (!stopRequested_) {
+        <span class="c">// sleeps for `interval_` but wakes up immediately when stop() is called</span>
+        <span class="k">if</span> (cv_.wait_for(lock, interval_, [<span class="k">this</span>] { <span class="k">return</span> stopRequested_; })) <span class="k">break</span>;
+        lock.unlock();
+        <span class="k">try</span> { task_(); }
+        <span class="k">catch</span> (<span class="k">const</span> std::exception&amp; e) { Logger::instance().error(<span class="s">"scheduler task failed: "</span>, e.what()); }
+        lock.lock();
+    }
+}
+Scheduler::~Scheduler() { stop(); }          <span class="c">// RAII: the thread is always joined</span></pre>
+
+  <h3>9.4 The Repository&lt;T&gt; template</h3>
+<pre><span class="k">template</span> &lt;<span class="k">typename</span> T&gt; <span class="k">int</span> entityId(<span class="k">const</span> T&amp; item) { <span class="k">return</span> item.id(); }
+<span class="k">template</span> &lt;<span class="k">typename</span> T&gt; <span class="k">int</span> entityId(<span class="k">const</span> std::unique_ptr&lt;T&gt;&amp; item) { <span class="k">return</span> item-&gt;id(); }
+
+<span class="k">template</span> &lt;<span class="k">typename</span> T&gt;
+<span class="k">class</span> <span class="t">Repository</span> {
+<span class="k">public</span>:
+    T* find(<span class="k">int</span> id) <span class="k">noexcept</span> {
+        <span class="k">auto</span> it = std::find_if(items_.begin(), items_.end(), [id](<span class="k">const</span> T&amp; x) { <span class="k">return</span> entityId(x) == id; });
+        <span class="k">return</span> it == items_.end() ? <span class="k">nullptr</span> : &amp;*it;
+    }
+    T&amp; get(<span class="k">int</span> id) {                         <span class="c">// throws NotFoundError</span>
+        <span class="k">if</span> (T* item = find(id)) <span class="k">return</span> *item;
+        <span class="k">throw</span> NotFoundError(notFoundMessage_);
+    }
+    ...
+<span class="k">private</span>:
+    std::vector&lt;T&gt; items_;
+};
+<span class="c">// used as: Repository&lt;Area&gt;, Repository&lt;Bus&gt;, Repository&lt;Trip&gt;, Repository&lt;std::unique_ptr&lt;User&gt;&gt;</span></pre>
+
+  <h3>9.5 The priority score of the smart suggestions</h3>
+<pre><span class="k">int</span> DispatchAdvisor::score(<span class="k">int</span> pending, <span class="k">int</span> waitedMinutes, <span class="k">int</span> minutesToNextDeparture) {
+    <span class="k">int</span> s = pending * 10 + std::min(waitedMinutes, 60);
+    <span class="k">if</span> (minutesToNextDeparture &gt;= 0 &amp;&amp; minutesToNextDeparture &lt;= 30) s += 30 - minutesToNextDeparture;
+    <span class="k">return</span> s;
+}
+<span class="k">struct</span> <span class="t">Demand</span> {
+    <span class="k">int</span> score; <span class="k">const</span> Area* area; <span class="k">int</span> pending; <span class="k">int</span> waited;
+    <span class="k">bool operator</span>&lt;(<span class="k">const</span> Demand&amp; o) <span class="k">const</span> { <span class="k">return</span> score &lt; o.score; }  <span class="c">// max-heap</span>
+};
+std::priority_queue&lt;Demand&gt; queue;</pre>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">10</span>Data Storage and Security<span class="mk">@@s10@@</span></h2>
+
+  <h3>10.1 Data storage</h3>
+  <ul>
+    <li>All data (lines, buses, users, trips, requests, the log and settings) is saved in the file <span class="en">data.json</span>.</li>
+    <li><b>Safe saving:</b> data is first written to a temporary file, which is then renamed. The file is therefore not corrupted if the power goes out during a save.</li>
+    <li><b>Damaged file:</b> if the file is found damaged, the system keeps a copy named <span class="en">data.json.broken</span> and starts with fresh data instead of stopping.</li>
+    <li><b>Version upgrades:</b> each file carries a version number. When a file from an older version is opened, the system converts it to the new format automatically without losing drivers and buses.</li>
+    <li><b>History trimming:</b> only a limited number of old records is kept, so the file does not grow without limit.</li>
+  </ul>
+
+  <h3>10.2 Security</h3>
+  <table class="t">
+    <tr><th>Risk</th><th>Solution in the project</th></tr>
+    <tr><td class="k">Passwords stolen from the file</td><td>Passwords are stored as a SHA-256 hash with a random salt per user, never as plain text.</td></tr>
+    <tr><td class="k">Access without permission</td><td>Every operation needs a session token of 48 random characters that expires after 12 hours, and the right permission for the user type. A driver cannot control another driver's trip.</td></tr>
+    <tr><td class="k">A driver logging in on the manager page</td><td>Login is refused when the account type does not match the page.</td></tr>
+    <tr><td class="k">Flooding with fake requests</td><td>A device ID per student, and a rate limit of 40 requests per 10 minutes from the same network.</td></tr>
+    <tr><td class="k">Invalid input</td><td>Every entity validates its values: lengths, ranges, time format and duplicate usernames. Any invalid request is rejected with a 400 error.</td></tr>
+    <tr><td class="k">Concurrent requests clashing</td><td><span class="en">shared_mutex</span> locks: parallel reading, exclusive writing.</td></tr>
+    <tr><td class="k">Script injection in pages (XSS)</td><td>All text that comes from the data is escaped before display, through the <span class="en">IB.esc</span> function.</td></tr>
+    <tr><td class="k">Public default password online</td><td>On the public site the first manager password comes from the <span class="en">ADMIN_PASSWORD</span> setting on the hosting service, not the default <span class="en">admin123</span>.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">11</span>Application Programming Interface (API)<span class="mk">@@s11@@</span></h2>
+  <p>All requests and replies use JSON. When an error happens, the reply looks like <span class="en">{"error": "...", "kind": "ConflictError"}</span> with the matching HTTP code.</p>
+  <table class="t compact">
+    <tr><th style="width:46%">Request</th><th>Purpose</th></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">Public (no login)</td></tr>
+    <tr><td><span class="en">GET /api/health</span></td><td>Server status and number of lines and buses</td></tr>
+    <tr><td><span class="en">GET /api/areas</span></td><td>Lines with waiting counts and the next departure</td></tr>
+    <tr><td><span class="en">GET /api/student/status</span></td><td>The student's request, trip and bus position</td></tr>
+    <tr><td><span class="en">POST /api/student/request</span></td><td>The “I need a bus” button</td></tr>
+    <tr><td><span class="en">POST /api/student/cancel</span></td><td>Cancel the request</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">Login</td></tr>
+    <tr><td><span class="en">POST /api/login</span> · <span class="en">/api/logout</span></td><td>Start and end a session</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">Transport manager</td></tr>
+    <tr><td><span class="en">GET /api/admin/overview</span></td><td>All dashboard data, including smart suggestions</td></tr>
+    <tr><td><span class="en">GET /api/admin/live</span></td><td>Bus positions for the map</td></tr>
+    <tr><td><span class="en">GET /api/admin/activity</span></td><td>Activity log</td></tr>
+    <tr><td><span class="en">GET /api/admin/reports?range=</span></td><td>Reports (today / week / month / all)</td></tr>
+    <tr><td><span class="en">GET /api/admin/reports/export.csv</span></td><td>Export the report to Excel</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/areas</span></td><td>Manage lines and times</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/buses</span></td><td>Manage buses</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/drivers</span></td><td>Manage drivers</td></tr>
+    <tr><td><span class="en">POST /api/admin/dispatch</span></td><td>Send a bus to a line</td></tr>
+    <tr><td><span class="en">POST /api/admin/trips/{id}/cancel|finish</span></td><td>Cancel or finish a trip</td></tr>
+    <tr><td><span class="en">POST /api/admin/settings</span> · <span class="en">/password</span></td><td>Waiting time and password</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">Driver</td></tr>
+    <tr><td><span class="en">GET /api/driver/me</span></td><td>Driver details and trips</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/start</span></td><td>“Departed”</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/arrive</span></td><td>“Arrived” (starts the waiting countdown)</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/complete</span></td><td>“Students delivered”</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/location</span></td><td>Send the GPS position</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">12</span>Testing (Unit Tests)<span class="mk">@@s12@@</span></h2>
+  <p>The file <span class="en">backend/tests/test_main.cpp</span> contains <b>17 test cases</b> with <b>113 checks</b>, written with the doctest library. They test the classes and services directly, without running the server, and use a temporary data file so the real data is not affected.</p>
+  <table class="t compact">
+    <tr><th>#</th><th>Test</th><th>What it checks</th></tr>
+    <tr><td>1</td><td><span class="en">time: normalize schedule times</span></td><td>Times written in different formats are normalized</td></tr>
+    <tr><td>2</td><td><span class="en">01:00 in the schedule means 1 PM</span></td><td>The morning/afternoon rule of the timetable</td></tr>
+    <tr><td>3</td><td><span class="en">Area validates and sorts its times</span></td><td>Times are sorted, duplicates removed and bad values refused</td></tr>
+    <tr><td>4</td><td><span class="en">Bus validation</span></td><td>Seat count and bus number</td></tr>
+    <tr><td>5</td><td><span class="en">User hierarchy: permissions</span></td><td>Admin and Driver permissions through polymorphism</td></tr>
+    <tr><td>6</td><td><span class="en">User::fromJson factory</span></td><td>The right type is created from stored data</td></tr>
+    <tr><td>7</td><td><span class="en">Repository&lt;T&gt; values and unique_ptr</span></td><td>The template with values and smart pointers</td></tr>
+    <tr><td>8</td><td><span class="en">Trip state machine</span></td><td>Allowed and forbidden moves, and automatic departure</td></tr>
+    <tr><td>9</td><td><span class="en">cancelling a trip gives the riders back</span></td><td>Students return to the waiting list on cancel</td></tr>
+    <tr><td>10</td><td><span class="en">Trip save/load round trip</span></td><td>A trip is saved and loaded without losing data</td></tr>
+    <tr><td>11</td><td><span class="en">RateLimiter allows N hits per window</span></td><td>The sliding-window algorithm</td></tr>
+    <tr><td>12</td><td><span class="en">request → dispatch → trip flow</span></td><td>The full scenario from request to completion</td></tr>
+    <tr><td>13</td><td><span class="en">rate limiter blocks spam</span></td><td>Extra requests from one network are refused</td></tr>
+    <tr><td>14</td><td><span class="en">DispatchAdvisor: priority queue + best fit</span></td><td>Line ranking and best bus choice</td></tr>
+    <tr><td>15</td><td><span class="en">reports count requests, trips, students</span></td><td>Correct report numbers and CSV file</td></tr>
+    <tr><td>16</td><td><span class="en">Database saves and loads everything</span></td><td>Full save and load</td></tr>
+    <tr><td>17</td><td><span class="en">old (version 0) data file is upgraded</span></td><td>Upgrading old data files</td></tr>
+  </table>
+  <h4>Actual test run</h4>
+<pre class="console">===============================================================================
+[doctest] test cases:  17 |  17 passed | 0 failed | 0 skipped
+[doctest] assertions: 113 | 113 passed | 0 failed |
+[doctest] Status: SUCCESS!</pre>
+  <p>In addition, the whole system was tested by hand through the browser and with direct HTTP requests: requesting, dispatching, departing, arriving, automatic departure, wrong permissions, forbidden transitions, reports, export and location tracking.</p>
+  <div class="callout">To run the tests: on Windows run <span class="en">run-tests-windows.bat</span>; on Linux run <span class="en">./build-linux.sh test</span>.</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">13</span>Running and Deployment<span class="mk">@@s13@@</span></h2>
+
+  <h3>13.1 Running on Windows</h3>
+  <ol>
+    <li>Extract the project archive.</li>
+    <li>Double-click <span class="en">start-windows.bat</span>. The server window opens and shows the console menu.</li>
+    <li>Open <span class="en">http://localhost:8080</span> in the browser.</li>
+    <li>From a phone on the same network, open <span class="en">http://&lt;computer-IP&gt;:8080</span>. If Windows Firewall asks, choose Allow.</li>
+  </ol>
+  <table class="t compact">
+    <tr><th>Account</th><th>Username</th><th>Password</th></tr>
+    <tr><td class="k">Transport manager</td><td><span class="en">admin</span></td><td><span class="en">admin123</span> (on the local machine)</td></tr>
+    <tr><td class="k">Demo driver (bus 12)</td><td><span class="en">driver1</span></td><td><span class="en">1234</span></td></tr>
+    <tr><td class="k">Demo driver (bus 7)</td><td><span class="en">driver2</span></td><td><span class="en">1234</span></td></tr>
+  </table>
+  <div class="callout">Change the default passwords before real use.</div>
+
+  <h3>13.2 Building from source</h3>
+  <table class="t compact">
+    <tr><th>Environment</th><th>Program</th><th>Tests</th></tr>
+    <tr><td class="k">MinGW on Windows</td><td><span class="en">build-windows-mingw.bat</span></td><td><span class="en">run-tests-windows.bat</span></td></tr>
+    <tr><td class="k">Visual Studio 2019/2022</td><td>Open Folder → <span class="en">backend</span> → Build</td><td><span class="en">israa_tests</span></td></tr>
+    <tr><td class="k">Linux / macOS</td><td><span class="en">./build-linux.sh</span></td><td><span class="en">./build-linux.sh test</span></td></tr>
+    <tr><td class="k">CMake</td><td><span class="en">cmake -S backend -B build</span></td><td><span class="en">ctest --test-dir build</span></td></tr>
+  </table>
+
+  <h3>13.3 Publishing with a public link</h3>
+  <h4>Option 1: a quick link from the computer</h4>
+  <p>Run <span class="en">share-link-windows.bat</span>. It shows an HTTPS link ending in <span class="en">trycloudflare.com</span> that can be sent to anyone. The link works while the computer is running, which suits demos and the project discussion.</p>
+  <h4>Option 2: a permanent link on a cloud server</h4>
+  <p>The source code is on GitHub at <span class="en">github.com/aabd83931-web/isra-buss</span>. It includes a <span class="en">Dockerfile</span> and a <span class="en">render.yaml</span> file, so the site can be published on Render with one click and gets a permanent link. The server reads its settings from environment variables: <span class="en">PORT</span>, <span class="en">DATA_DIR</span>, <span class="en">TRUST_PROXY</span> and <span class="en">ADMIN_PASSWORD</span>.</p>
+
+  <h3>13.4 Notes</h3>
+  <p>The map needs an internet connection to load street tiles. Browsers allow driver location sharing (GPS) only over HTTPS or on <span class="en">localhost</span>; both public-link options provide HTTPS. The site can also be added to a phone's home screen as an app (PWA).</p>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">14</span>Limitations, Future Work and Conclusion<span class="mk">@@s14@@</span></h2>
+
+  <h3>14.1 Current limitations</h3>
+  <ul>
+    <li><b>Storage in a JSON file:</b> suitable for the size of this project, but for the whole university a database such as SQLite or PostgreSQL is preferable. The change is easy because all storage is isolated in the <span class="en">Database</span> class.</li>
+    <li><b>Updating every 4 seconds (polling):</b> works well, and could move to WebSockets for instant updates with less load.</li>
+    <li><b>No student account:</b> chosen on purpose for ease of use, with protection through the device ID and the rate limiter.</li>
+    <li><b>Travel time:</b> a fixed value per line, not computed from traffic.</li>
+  </ul>
+
+  <h3>14.2 Future work</h3>
+  <ul>
+    <li>Student login with the university ID through the university portal, and boarding confirmation by scanning a QR code inside the bus.</li>
+    <li>Computing the arrival time from the real GPS position and the bus speed instead of a fixed value.</li>
+    <li>Push notifications when the bus departs and arrives.</li>
+    <li>Using the report data to suggest changes to the official timetable based on peak times.</li>
+    <li>A mobile app for drivers that runs in the background.</li>
+  </ul>
+
+  <h3>14.3 Conclusion</h3>
+  <p>The <b>Israa Bus</b> project achieved its goal of turning a simple idea, “one button for the student”, into a complete system that connects the student, the transport manager and the driver in real time. The student knows when their bus will arrive, the manager knows where to send buses, and the driver knows when to leave.</p>
+  <p>Academically, the project applies most of the concepts of the C++ course to a real, working system: classes and encapsulation, inheritance and polymorphism, templates, exceptions, smart pointers, multithreading and locks, the STL and its algorithms, and file handling. All of this sits in a clean layered structure, with unit tests that keep the code correct.</p>
+  <div class="box maroon" style="text-align:center; margin-top:18px">
+    <img src="img/logo-horizontal.png" style="height:16mm"><br>
+    <b>Israa Bus</b> — a smart system that links the real demand of students with the fixed timetable, reducing waiting and empty trips.
+  </div>
+</section>
+
+</body>
+</html>
