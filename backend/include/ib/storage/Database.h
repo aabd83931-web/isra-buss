@@ -32,6 +32,9 @@ public:
     Database& operator=(const Database&) = delete;
 
     void load();          ///< reads the file (creates demo data if missing, upgrades old files)
+    /// Online deployments: sets the admin password from ADMIN_PASSWORD (trimmed, min 6 chars).
+    /// Returns true when the password was applied.
+    bool applyAdminPasswordFromEnv();
     void save() const;    ///< writes atomically (temp file + rename)
     int newId() { return nextId_++; }
 

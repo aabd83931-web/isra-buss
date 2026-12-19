@@ -331,3 +331,28 @@ TEST_CASE("an old (version 0) data file is upgraded") {
     CHECK(db.areas.get(bus.areaIds()[0]).name() == "سحاب");    // re-linked by name
     fs::remove(file);
 }
+
+static void setAdminEnv(const char* value) {
+#ifdef _WIN32
+    _putenv_s("ADMIN_PASSWORD", value ? value : "");
+#else
+    if (value) setenv("ADMIN_PASSWORD", value, 1); else unsetenv("ADMIN_PASSWORD");
+#endif
+}
+
+TEST_CASE("ADMIN_PASSWORD from the environment sets the admin password") {
+    TempDb t;
+    auto* admin = t.db.findUserByUsername("admin");
+
+    setAdminEnv("  Israa2027 \n");                  // pasted with spaces: they are ignored
+    CHECK(t.db.applyAdminPasswordFromEnv());
+    CHECK(admin->checkPassword("Israa2027"));
+    CHECK_FALSE(admin->checkPassword("admin123"));
+
+    setAdminEnv("12345");                           // too short: ignored, password unchanged
+    CHECK_FALSE(t.db.applyAdminPasswordFromEnv());
+    CHECK(admin->checkPassword("Israa2027"));
+
+    setAdminEnv(nullptr);                           // not set: nothing happens
+    CHECK_FALSE(t.db.applyAdminPasswordFromEnv());
+}
