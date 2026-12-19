@@ -76,7 +76,6 @@ int main(int argc, char** argv) {
     {
         auto lock = db.writeLock();
         db.load();
-        if (db.applyAdminPasswordFromEnv()) db.save();   // the online admin password always wins
     }
     RateLimiter studentLimiter(/*maxHits*/ 40, /*window*/ 10 * 60 * 1000);  // per IP, 10 minutes
     AuthService auth(db);

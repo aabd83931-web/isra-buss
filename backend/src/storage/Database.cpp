@@ -1,7 +1,6 @@
 #include "ib/storage/Database.h"
 #include "ib/core/Logger.h"
 #include "ib/core/Sha256.h"
-#include "ib/core/StringUtils.h"
 #include "ib/data/DefaultLines.h"
 
 #include <cstdlib>
@@ -12,17 +11,12 @@ namespace ib {
 
 namespace fs = std::filesystem;
 
-/// ADMIN_PASSWORD from the environment without surrounding spaces ("" when not set).
-static std::string envAdminPassword() {
-    const char* env = std::getenv("ADMIN_PASSWORD");
-    return env ? trim(env) : std::string();
-}
-
-/// First admin password: ADMIN_PASSWORD when valid (used when the site is published online),
-/// otherwise the classroom default "admin123".
+/// First admin password: ADMIN_PASSWORD from the environment (used when the site is
+/// published online), otherwise the classroom default "admin123".
 static std::string initialAdminPassword() {
-    std::string env = envAdminPassword();
-    return env.size() >= 6 ? env : "admin123";
+    const char* env = std::getenv("ADMIN_PASSWORD");
+    if (env && std::string(env).size() >= 6) return env;
+    return "admin123";
 }
 
 Database::Database(fs::path file) : file_(std::move(file)) {}
@@ -186,22 +180,6 @@ void Database::save() const {
     fs::remove(file_, ec);
     fs::rename(tmp, file_, ec);
     if (ec) Logger::instance().error("save failed: ", ec.message());
-}
-
-bool Database::applyAdminPasswordFromEnv() {
-    if (!std::getenv("ADMIN_PASSWORD")) return false;
-    std::string pass = envAdminPassword();
-    if (pass.size() < 6) {
-        Logger::instance().warn("ADMIN_PASSWORD ignored: it must be at least 6 characters (it has ",
-                                pass.size(), "). The admin password was not changed.");
-        return false;
-    }
-    User* admin = findUserByUsername("admin");
-    if (!admin || admin->role() != Role::Admin)
-        admin = users.findIf([](const std::unique_ptr<User>& u) { return u->role() == Role::Admin; })->get();
-    admin->setPassword(pass);
-    Logger::instance().info("admin password set from ADMIN_PASSWORD for user '", admin->username(), "'");
-    return true;
 }
 
 // ------------------------------------------------------------ helpers
