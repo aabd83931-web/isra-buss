@@ -1,0 +1,14 @@
+classDiagram
+    direction TB
+    class runtime_error["std::runtime_error"]
+    class AppError {
+        +httpStatus()* int
+        +kind()* const char*
+    }
+    runtime_error <|-- AppError
+    AppError <|-- ValidationError : 400
+    AppError <|-- AuthError : 401
+    AppError <|-- ForbiddenError : 403
+    AppError <|-- NotFoundError : 404
+    AppError <|-- ConflictError : 409
+    AppError <|-- TooManyRequestsError : 429

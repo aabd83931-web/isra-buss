@@ -1,0 +1,10 @@
+# runtime data (created when the server runs)
+data.json
+data.json.*
+logs/
+# local builds
+build/
+israa_bus
+israa_tests
+windows/cloudflared.exe
+*.o

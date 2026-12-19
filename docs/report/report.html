@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إسراء باص — توثيق المشروع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --maroon:#9B1B30; --maroon-soft:#F7E9EC; --navy:#1F2A5C; --gray:#6D6E71; --line:#E3E4E8; --bg:#F6F7F9; }
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Tajawal", sans-serif; color: #23262d; font-size: 11pt; line-height: 1.68; margin: 0; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.35; margin: 0; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px; padding-inline-start: 22px; }
+  li { margin-bottom: 3px; }
+  b, strong { color: #15192b; }
+  .en { font-family: "Source Code Pro", monospace; direction: ltr; unicode-bidi: isolate; font-size: .88em; color: var(--navy); background: #EEF0F6; padding: 0 4px; border-radius: 3px; }
+  .muted { color: var(--gray); }
+  .mk { font-size: 1px; color: #fff; }
+
+  /* ---------- chapter headings */
+  .chapter { break-before: page; }
+  h2.ch { font-size: 21pt; font-weight: 800; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 3px solid var(--maroon); display: flex; align-items: baseline; gap: 12px; }
+  h2.ch .num { color: var(--maroon); font-size: 26pt; }
+  h3 { font-size: 13.5pt; margin: 14px 0 6px; color: var(--maroon); break-after: avoid; }
+  h4 { font-size: 12pt; margin: 12px 0 6px; break-after: avoid; }
+
+  /* ---------- cover */
+  .cover { height: 252mm; display: flex; flex-direction: column; position: relative; }
+  .cover .band { height: 14mm; background: var(--maroon); border-radius: 0 0 6px 6px; }
+  .cover .band2 { height: 4mm; background: var(--navy); margin-top: 2mm; border-radius: 3px; }
+  .cover .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cover img.logo { width: 92mm; margin-bottom: 12mm; }
+  .cover .t1 { font-size: 30pt; font-weight: 800; color: var(--navy); }
+  .cover .t2 { font-size: 15pt; color: var(--maroon); font-weight: 700; margin-top: 4mm; }
+  .cover .t3 { font-size: 12.5pt; color: var(--gray); margin-top: 3mm; }
+  .cover table.info { margin-top: 16mm; border-collapse: collapse; font-size: 12pt; min-width: 120mm; }
+  .cover table.info td { padding: 7px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+  .cover table.info td:first-child { color: var(--gray); width: 38mm; }
+  .cover .fill { display: inline-block; min-width: 70mm; border-bottom: 1px dotted #9a9ca3; }
+  .cover .foot { text-align: center; color: var(--gray); font-size: 10.5pt; margin-bottom: 6mm; }
+
+  /* ---------- table of contents */
+  .toc h2 { font-size: 21pt; font-weight: 800; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 3px solid var(--maroon); }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 12.5pt; }
+  .toc li .n { color: var(--maroon); font-weight: 800; width: 26px; }
+  .toc li .dots { flex: 1; border-bottom: 1.5px dotted #c4c6cc; transform: translateY(-4px); }
+  .toc li .pg { font-weight: 700; color: var(--navy); min-width: 20px; text-align: left; }
+  .toc li.sub { padding: 2px 0 2px; font-size: 11pt; color: #444; }
+  .toc li.sub .n { font-weight: 500; color: var(--gray); }
+
+  /* ---------- boxes and tables */
+  .box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 10px 0 12px; break-inside: avoid; }
+  .box.maroon { background: var(--maroon-soft); border-color: #E9C9D0; }
+  .box.navy { background: #EEF0F7; border-color: #D3D7E8; }
+  .box h4 { margin-top: 0; }
+  .callout { border-inline-start: 4px solid var(--maroon); padding: 6px 12px; background: var(--maroon-soft); border-radius: 0 6px 6px 0; margin: 10px 0; break-inside: avoid; }
+  table.t { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10.4pt; line-height: 1.55; }
+  table.t th { background: var(--navy); color: #fff; font-weight: 700; padding: 7px 9px; text-align: right; }
+  table.t td { padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr:nth-child(even) td { background: #FAFAFC; }
+  table.t tr { break-inside: avoid; }
+  table.t.compact { font-size: 9.8pt; line-height: 1.45; }
+  table.t.compact td { padding: 3.5px 8px; } table.t.compact th { padding: 5px 8px; }
+  table.t td.k { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .grid6 .stat b { font-size: 16pt; } .grid6 .stat span { font-size: 8.6pt; line-height: 1.35; display: block; }
+  .stat { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--maroon); border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat b { display: block; font-size: 20pt; color: var(--navy); line-height: 1.2; }
+  .stat span { color: var(--gray); font-size: 10pt; }
+
+  /* ---------- steps and screenshots */
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin: 12px 0 6px; break-inside: avoid; }
+  .step .badge { width: 34px; height: 34px; border-radius: 50%; background: var(--maroon); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14pt; }
+  .step h4 { margin: 2px 0 4px; }
+  figure { margin: 8px 0 14px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px rgba(20,30,60,.08); }
+  figcaption { font-size: 9.6pt; color: var(--gray); margin-top: 5px; }
+  .phones { display: flex; justify-content: center; gap: 14px; margin: 8px 0 14px; break-inside: avoid; }
+  .phones figure { margin: 0; width: 52mm; }
+  .phones figure img { width: 100%; border-radius: 12px; }
+  .wide img { width: 100%; }
+  .wide.s80 img { width: 80%; }
+  .wide.s60 img { width: 60%; }
+
+  /* ---------- state diagram */
+  .sm { margin: 10px 0 6px; break-inside: avoid; }
+  .sm .row { display: grid; grid-template-columns: 1fr 18mm 1fr 18mm 1fr 18mm 1fr 18mm 1fr; align-items: center; }
+  .sm .st { border: 2px solid var(--navy); border-radius: 10px; padding: 6px 4px; text-align: center; background: #fff; }
+  .sm .st b { display: block; color: var(--navy); font-size: 10pt; line-height: 1.3; white-space: nowrap; }
+  .sm .st span { font-family: "Source Code Pro", monospace; font-size: 7.8pt; color: var(--gray); }
+  .sm .st.auto { border-color: #1E8E4E; } .sm .st.done { background: var(--navy); } .sm .st.done b, .sm .st.done span { color: #fff; }
+  .sm .ar { text-align: center; font-size: 8pt; line-height: 1.3; color: #333; }
+  .sm .ar i { display: block; font-style: normal; color: var(--maroon); font-size: 15pt; line-height: 1; }
+  .sm .ar.auto, .sm .ar.auto i { color: #1E8E4E; font-weight: 700; }
+  .sm .start { text-align: center; font-size: 9pt; color: var(--gray); margin-bottom: 4px; }
+  .sm .cancel { margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; border: 2px dashed var(--maroon); border-radius: 10px; padding: 6px 12px; background: var(--maroon-soft); font-size: 9.6pt; }
+  .sm .cancel b { color: var(--maroon); }
+  .rot-page { break-before: page; break-after: page; height: 248mm; position: relative; overflow: hidden; }
+  .rot-page figure { position: absolute; width: 228mm; top: 47%; left: 50%; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); }
+  .rot-page figure img { width: 100%; border: none; box-shadow: none; }
+
+  /* ---------- code */
+  pre { direction: ltr; text-align: left; font-family: "Source Code Pro", monospace; font-size: 8.6pt; line-height: 1.5; background: #1B2140; color: #E6E8F2; border-radius: 8px; padding: 10px 12px; margin: 6px 0 12px; white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: #8C95B8; } pre .k { color: #F28AA0; } pre .s { color: #9BD8A8; } pre .t { color: #8CC7F5; }
+  .console { background: #0E1117; color: #D7DAE0; }
+
+  /* ---------- layers diagram */
+  .layers { direction: ltr; margin: 8px auto 14px; width: 150mm; break-inside: avoid; font-size: 10pt; }
+  .layer { display: grid; grid-template-columns: 36mm 1fr; border: 1.5px solid var(--navy); border-radius: 8px; margin-bottom: 5px; overflow: hidden; }
+  .layer .name { background: var(--navy); color: #fff; font-weight: 700; padding: 6px 8px; display: flex; align-items: center; font-family: "Source Code Pro", monospace; font-size: 9pt; }
+  .layer .body { padding: 5px 10px; direction: rtl; text-align: right; }
+  .layer .body .cls { font-family: "Source Code Pro", monospace; color: var(--maroon); font-size: 8.8pt; direction: ltr; unicode-bidi: isolate; }
+  .layer.web { border-color: var(--maroon); } .layer.web .name { background: var(--maroon); }
+  .arrow { text-align: center; color: var(--gray); font-size: 9pt; margin: -2px 0 3px; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="band"></div><div class="band2"></div>
+  <div class="mid">
+    <img class="logo" src="img/logo-stacked.png" alt="Israa Bus">
+    <div class="t1">إسراء باص — Israa Bus</div>
+    <div class="t2">نظام ذكي لإدارة مواصلات الطلاب في جامعة الإسراء</div>
+    <div class="t3">توثيق مشروع مادة البرمجة بلغة <bdi dir="ltr">C++</bdi></div>
+    <table class="info">
+      <tr><td>إعداد الطالب</td><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><td>الرقم الجامعي</td><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><td>بإشراف</td><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><td>المادة</td><td>البرمجة بلغة <bdi dir="ltr">C++</bdi></td></tr>
+      <tr><td>العام الدراسي</td><td>2026 / 2027</td></tr>
+    </table>
+  </div>
+  <div class="foot">جامعة الإسراء — كانون الأول 2026</div>
+</section>
+
+<!-- ============================================================ TOC -->
+<section class="toc chapter">
+  <h2>فهرس المحتويات</h2>
+  <ol>
+    <li><span class="n">1</span><span>المقدمة: فكرة المشروع والمشكلة والأهداف</span><span class="dots"></span><span class="pg" data-for="s1"></span></li>
+    <li><span class="n">2</span><span>نظرة عامة على النظام</span><span class="dots"></span><span class="pg" data-for="s2"></span></li>
+    <li><span class="n">3</span><span>ماذا نفعل في المشروع؟ سيناريو عمل كامل خطوة بخطوة</span><span class="dots"></span><span class="pg" data-for="s3"></span></li>
+    <li><span class="n">4</span><span>دليل لوحة مسؤول الحركة</span><span class="dots"></span><span class="pg" data-for="s4"></span></li>
+    <li><span class="n">5</span><span>الخوارزميات والمنطق الذكي</span><span class="dots"></span><span class="pg" data-for="s5"></span></li>
+    <li><span class="n">6</span><span>التصميم البرمجي وهيكل الملفات</span><span class="dots"></span><span class="pg" data-for="s6"></span></li>
+    <li><span class="n">7</span><span>مفاهيم <bdi dir="ltr">C++</bdi> المطبقة في المشروع</span><span class="dots"></span><span class="pg" data-for="s7"></span></li>
+    <li><span class="n">8</span><span>مخططات UML</span><span class="dots"></span><span class="pg" data-for="s8"></span></li>
+    <li><span class="n">9</span><span>أمثلة من الكود مع الشرح</span><span class="dots"></span><span class="pg" data-for="s9"></span></li>
+    <li><span class="n">10</span><span>تخزين البيانات والأمان</span><span class="dots"></span><span class="pg" data-for="s10"></span></li>
+    <li><span class="n">11</span><span>واجهة برمجة التطبيقات (API)</span><span class="dots"></span><span class="pg" data-for="s11"></span></li>
+    <li><span class="n">12</span><span>الاختبار (Unit Testing)</span><span class="dots"></span><span class="pg" data-for="s12"></span></li>
+    <li><span class="n">13</span><span>التشغيل والنشر</span><span class="dots"></span><span class="pg" data-for="s13"></span></li>
+    <li><span class="n">14</span><span>القيود والتطوير المستقبلي والخاتمة</span><span class="dots"></span><span class="pg" data-for="s14"></span></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">1</span>المقدمة<span class="mk">@@s1@@</span></h2>
+
+  <h3>1.1 فكرة المشروع</h3>
+  <p><b>إسراء باص</b> نظام ويب لتنظيم مواصلات طلاب جامعة الإسراء. يربط النظام بين ثلاثة أطراف: <b>الطالب</b> الذي يحتاج باصاً، و<b>مسؤول الحركة</b> الذي يوزّع الباصات، و<b>السائق</b> الذي ينفّذ الرحلة. يضغط الطالب زراً واحداً هو «أحتاج باص» دون أي تسجيل دخول، فيظهر طلبه فوراً عند مسؤول الحركة مع عدد الطلاب المنتظرين في كل خط. يرسل المسؤول الباص المناسب، ويتابع الطالب الباص لحظة بلحظة حتى يصل إليه.</p>
+  <p>الجزء الخلفي من النظام (Back end) مكتوب بالكامل بلغة <b>C++17</b>، وهو خادم ويب يستقبل الطلبات ويطبّق منطق العمل ويحفظ البيانات. الواجهات مكتوبة بلغات HTML وCSS وJavaScript، وتصميمها قريب من هوية موقع الجامعة بألوانها: العنابي والرمادي والكحلي.</p>
+
+  <h3>1.2 المشكلة</h3>
+  <ul>
+    <li><b>الطالب</b> لا يعرف هل سيأتي باص إلى منطقته، ولا متى سيصل، فيبقى ينتظر في الشارع دون معلومة.</li>
+    <li><b>مسؤول الحركة</b> لا يعرف عدد الطلاب المنتظرين فعلاً في كل منطقة. لذلك قد يرسل باصاً شبه فارغ إلى منطقة، ويتأخر عن منطقة أخرى فيها طلاب كثيرون.</li>
+    <li><b>السائق</b> لا يملك قاعدة واضحة لمدة الانتظار في المحطة، فقد ينتظر طويلاً أو يغادر مبكراً.</li>
+    <li>الجدول الثابت للباصات لا يعكس الطلب الحقيقي الذي يتغير من يوم لآخر ومن ساعة لأخرى.</li>
+  </ul>
+
+  <h3>1.3 أهداف المشروع</h3>
+  <ol>
+    <li>تمكين الطالب من طلب باص بضغطة زر واحدة، دون حساب أو كلمة مرور.</li>
+    <li>عرض عدد الطلاب المنتظرين في كل خط لمسؤول الحركة بشكل مباشر، مع <b>اقتراح ذكي</b> لأنسب باص.</li>
+    <li>إظهار حالة الباص للطالب: «يحتاج ربع ساعة للوصول» مع عداد تنازلي، وموقع الباص على الخريطة.</li>
+    <li>تطبيق <b>انتظار تلقائي لمدة 10 دقائق</b> عند وصول الباص، ثم انطلاقه تلقائياً دون تدخل أحد.</li>
+    <li>تزويد الإدارة بتقارير وإحصائيات تساعد في تعديل الجدول حسب الطلب الفعلي.</li>
+    <li>تطبيق مفاهيم البرمجة الكائنية ولغة <bdi dir="ltr">C++</bdi> الحديثة على نظام حقيقي يعمل.</li>
+  </ol>
+
+  <h3>1.4 نطاق المشروع</h3>
+  <p>يحتوي النظام جاهزاً على <b>47 خطاً</b> مأخوذة من «جدول حركة الباصات ومواعيد الجولات للعام الدراسي 2026 - 2027»، ولكل خط محطاته بالترتيب ومواعيد انطلاقه. يستطيع مسؤول الحركة تعديل الخطوط والمواعيد، وإضافة الباصات والسائقين من لوحة التحكم.</p>
+  <div class="grid6" style="margin-top:12px">
+    <div class="stat"><b>3</b><span>واجهات: طالب، سائق، مسؤول حركة</span></div>
+    <div class="stat"><b>47</b><span>خطاً من الجدول الرسمي</span></div>
+    <div class="stat"><b>38</b><span>ملف <bdi dir="ltr">C++</bdi> (‎.h و ‎.cpp)</span></div>
+    <div class="stat"><b><bdi dir="ltr">≈ 3,700</bdi></b><span>سطر كود <bdi dir="ltr">C++</bdi></span></div>
+    <div class="stat"><b>17</b><span>حالة اختبار (113 فحصاً)</span></div>
+    <div class="stat"><b><bdi dir="ltr">30+</bdi></b><span>نقطة اتصال API</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">2</span>نظرة عامة على النظام<span class="mk">@@s2@@</span></h2>
+
+  <h3>2.1 المستخدمون والصلاحيات</h3>
+  <table class="t compact">
+    <tr><th>الواجهة</th><th>الرابط</th><th>تسجيل دخول</th><th>ماذا يفعل المستخدم</th></tr>
+    <tr><td class="k">الطالب</td><td><span class="en">/</span></td><td>لا</td><td>يختار خطه، ويرى مواعيده ومحطاته، ويضغط «أحتاج باص»، ثم يتابع حالة الباص والعدادات والخريطة، ويستطيع إلغاء طلبه.</td></tr>
+    <tr><td class="k">السائق</td><td><span class="en">/driver.html</span></td><td>نعم</td><td>يرى الرحلة المخصصة له، ويضغط «انطلقت» ثم «وصلت» ثم «تم إيصال الطلاب»، ويشارك موقعه (GPS) تلقائياً.</td></tr>
+    <tr><td class="k">مسؤول الحركة</td><td><span class="en">/admin.html</span></td><td>نعم</td><td>يتابع الطلبات، ويرسل الباصات، ويدير الخطوط والمواعيد والباصات والسائقين، ويرى الخريطة المباشرة والتقارير وسجل العمليات، ويعدّل الإعدادات.</td></tr>
+  </table>
+  <p>الصلاحيات محددة داخل الكود لكل نوع مستخدم: مسؤول الحركة يستطيع كل شيء ما عدا قيادة الرحلات، والسائق يستطيع فقط تشغيل <b>رحلاته هو</b>. إذا حاول سائق تنفيذ عملية خاصة بالمسؤول، يرفضها الخادم برسالة «غير مصرح لك بهذه العملية».</p>
+
+  <h3>2.2 التقنيات المستخدمة</h3>
+  <table class="t compact">
+    <tr><th>الجزء</th><th>التقنية</th><th>ملاحظات</th></tr>
+    <tr><td class="k">الخادم (Back end)</td><td>C++17</td><td>خادم ويب متعدد الخيوط (Multithreaded) مبني بالكامل بلغة <bdi dir="ltr">C++</bdi>.</td></tr>
+    <tr><td class="k">مكتبة HTTP</td><td><span class="en">cpp-httplib</span></td><td>مكتبة header-only لاستقبال طلبات HTTP.</td></tr>
+    <tr><td class="k">JSON</td><td><span class="en">nlohmann/json</span></td><td>لتحويل الكائنات إلى JSON وبالعكس.</td></tr>
+    <tr><td class="k">الاختبارات</td><td><span class="en">doctest</span></td><td>إطار اختبارات وحدات (Unit Tests) خفيف.</td></tr>
+    <tr><td class="k">الواجهات</td><td>HTML / CSS / JavaScript</td><td>بدون أي إطار عمل، باتجاه عربي (RTL) وخط Tajawal، ومتجاوبة مع الجوال.</td></tr>
+    <tr><td class="k">الخرائط</td><td>Leaflet + OpenStreetMap</td><td>لعرض موقع الباص المباشر.</td></tr>
+    <tr><td class="k">تخزين البيانات</td><td>ملف <span class="en">data.json</span></td><td>حفظ آمن، مع ترقية تلقائية لصيغة الملفات القديمة.</td></tr>
+    <tr><td class="k">البناء</td><td>CMake / MinGW / Visual Studio</td><td>يعمل على Windows وLinux وmacOS، ومعه ملف Docker للنشر على الإنترنت.</td></tr>
+  </table>
+
+  <h3>2.3 كيف تتواصل الأجزاء</h3>
+  <p>كل واجهة صفحة ويب تتصل بالخادم عبر طلبات HTTP بصيغة JSON. تسأل الصفحات الخادم عن آخر حالة كل 4 ثوانٍ، فيرى كل طرف التغييرات خلال لحظات. وداخل الخادم يعمل خيط (Thread) منفصل كل ثانية ليتحقق من عدادات الانتظار ويُطلق الباصات التي انتهى وقت انتظارها.</p>
+  <div class="box navy">
+    <h4>دورة حياة الرحلة</h4>
+    <p style="margin:0">طلب الطالب ← <b>تخصيص باص</b> (Assigned) ← <b>في الطريق</b> (EnRoute، عداد 15 دقيقة) ← <b>وصل وينتظر</b> (Waiting، عداد 10 دقائق) ← <b>انطلق</b> (Departed، تلقائياً) ← <b>اكتملت</b> (Completed). ويمكن للمسؤول <b>إلغاء</b> (Cancelled) الرحلة ما دامت لم تنطلق من المنطقة بعد، فيعود طلابها إلى قائمة الانتظار.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">3</span>ماذا نفعل في المشروع؟ سيناريو عمل كامل<span class="mk">@@s3@@</span></h2>
+  <p>يشرح هذا الفصل ما يحدث في النظام من لحظة ضغط الطالب على الزر حتى وصوله إلى الجامعة. الصور التالية أُخذت من النظام أثناء تشغيله فعلياً، في تجربة طلب فيها 16 طالباً على عدة خطوط، منهم طالب على خط <b>سحاب</b> نتابعه خطوة بخطوة.</p>
+
+  <div class="step"><div class="badge">1</div><div>
+    <h4>الطالب يفتح الموقع ويختار خطه</h4>
+    <p>تظهر جميع الخطوط على شكل دوائر، ويظهر على كل خط عدد الطلاب المنتظرين وموعد الرحلة القادمة. يستطيع الطالب البحث باسم المنطقة أو المحطة، مثل «البيادر». يُحفظ اختياره على جهازه، فلا يحتاج لاختياره مرة أخرى.</p>
+  </div></div>
+  <div class="step"><div class="badge">2</div><div>
+    <h4>الطالب يضغط «أحتاج باص»</h4>
+    <p>زر كبير واحد فقط. يرسل الجهاز معرّفاً عشوائياً خاصاً به (Device ID) مع رقم الخط، فلا يُحسب الطالب مرتين إذا ضغط أكثر من مرة. تحت الزر يظهر عدد الطلاب المنتظرين في منطقته، ومواعيد الخط ومحطاته.</p>
+  </div></div>
+  <div class="step"><div class="badge">3</div><div>
+    <h4>تسجيل الطلب</h4>
+    <p>تظهر رسالة «تم تسجيل طلبك» مع ترتيب الطالب في قائمة الانتظار (مثلاً 7 من 7)، وشريط يوضح المرحلة الحالية من الرحلة. يستطيع الطالب إلغاء طلبه في أي وقت.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s1-lines.jpg"><figcaption>(1) اختيار الخط</figcaption></figure>
+    <figure><img src="img/s2-button.jpg"><figcaption>(2) زر «أحتاج باص»</figcaption></figure>
+    <figure><img src="img/s3-pending.jpg"><figcaption>(3) تم تسجيل الطلب</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">4</div><div>
+    <h4>مسؤول الحركة يرى الطلبات والاقتراح الذكي</h4>
+    <p>في «لوحة الحركة» تظهر بطاقة لكل خط فيها عدد الطلاب المنتظرين. وفي الأعلى لوحة <b>«اقتراحات النظام الذكية»</b> التي ترتب الخطوط حسب الأولوية، وتقترح الباص الأنسب لكل خط. في المثال: «أرسل الباص 7 (25 مقعداً) إلى سحاب» بأولوية 70 لأن فيه 7 طلاب، ثم «أرسل الباص 12 إلى مأدبا الشرقي» بأولوية 40. يضغط المسؤول «تنفيذ»، أو يختار الباص يدوياً ويضغط «إرسال باص».</p>
+  </div></div>
+  <figure class="wide"><img src="img/a2-board.jpg"><figcaption>لوحة الحركة: الإحصائيات العلوية، والاقتراحات الذكية، وبطاقات الخطوط مع عدد المنتظرين</figcaption></figure>
+
+  <div class="step"><div class="badge">5</div><div>
+    <h4>تخصيص الباص: الطالب والسائق يريان الرحلة</h4>
+    <p>عند الإرسال، يأخذ الباص أقدم الطلاب المنتظرين على الخط حسب عدد مقاعده. يرى الطالب «تم تخصيص باص لك» مع رقم الباص واسم السائق وهاتفه وعدد الركاب. ويرى السائق بعد تسجيل دخوله بطاقة الرحلة وزراً كبيراً «انطلقت نحو سحاب». الأزرار كبيرة عمداً حتى يستطيع السائق الضغط عليها بسهولة وأمان.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s4-assigned.jpg"><figcaption>الطالب: تم تخصيص باص</figcaption></figure>
+    <figure><img src="img/d0-login.jpg"><figcaption>السائق: تسجيل الدخول</figcaption></figure>
+    <figure><img src="img/d1-trip.jpg"><figcaption>السائق: بطاقة الرحلة</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">6</div><div>
+    <h4>السائق ينطلق: «يحتاج ربع ساعة للوصول»</h4>
+    <p>عندما يضغط السائق «انطلقت»، تتحول حالة الرحلة إلى «في الطريق». يظهر للطالب «الباص في الطريق إليك، خرج الباص ويحتاج 15 دقيقة للوصول» مع عداد تنازلي. مدة الوصول قابلة للتعديل لكل خط. في الوقت نفسه، يبدأ جوال السائق بإرسال موقعه (GPS) كل 10 ثوانٍ، فيظهر الباص على خريطة عند الطالب وعند مسؤول الحركة.</p>
+  </div></div>
+  <div class="step"><div class="badge">7</div><div>
+    <h4>الوصول والانتظار التلقائي 10 دقائق</h4>
+    <p>عندما يضغط السائق «وصلت إلى المنطقة»، يبدأ <b>عداد انتظار تلقائي لمدة 10 دقائق</b> يظهر للطالب وللسائق باللون الأخضر. عند انتهاء العداد <b>ينطلق الباص تلقائياً</b> نحو الجامعة دون أن يضغط أحد أي زر. الذي يقوم بذلك خيط (Thread) يعمل في الخادم كل ثانية. يمكن تعديل مدة الانتظار من الإعدادات.</p>
+  </div></div>
+  <div class="phones">
+    <figure><img src="img/s5-enroute.jpg"><figcaption>الطالب: الباص في الطريق (15 د)</figcaption></figure>
+    <figure><img src="img/d3-waiting.jpg"><figcaption>السائق: عداد الانتظار</figcaption></figure>
+    <figure><img src="img/s6-waiting.jpg"><figcaption>الطالب: وصل الباص (10 د)</figcaption></figure>
+  </div>
+
+  <div class="step"><div class="badge">8</div><div>
+    <h4>إنهاء الرحلة</h4>
+    <p>بعد وصول الطلاب إلى الجامعة، يضغط السائق «تم إيصال الطلاب للجامعة». تُسجّل الرحلة في السجل والتقارير بكل أوقاتها: وقت الطلب، والإرسال، والانطلاق، والوصول، والمغادرة، والاكتمال.</p>
+  </div></div>
+
+  <div class="box maroon">
+    <h4>حالات إضافية يتعامل معها النظام</h4>
+    <ul style="margin-bottom:0">
+      <li><b>الانضمام لباص قادم:</b> إذا ضغط طالب الزر وكان هناك باص متجه إلى خطه وفيه مقعد فارغ، يُضاف إليه مباشرة دون انتظار إرسال جديد.</li>
+      <li><b>إلغاء الطالب:</b> يستطيع الطالب إلغاء طلبه، فيُحذف من قائمة الانتظار أو من الرحلة.</li>
+      <li><b>إلغاء الرحلة:</b> إذا ألغى المسؤول رحلة، يعود طلابها إلى قائمة الانتظار بترتيبهم الأصلي.</li>
+      <li><b>الترتيب الخاطئ:</b> إذا ضغط السائق «وصلت» قبل «انطلقت»، يرفض النظام برسالة «يجب الضغط على «انطلقت» قبل «وصلت»».</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">4</span>دليل لوحة مسؤول الحركة<span class="mk">@@s4@@</span></h2>
+  <p>تحتوي لوحة مسؤول الحركة على أربعة مؤشرات في الأعلى: عدد الطلاب المنتظرين، والرحلات الجارية، والباصات المتاحة، وعدد السائقين. تحتها ثمانية تبويبات نشرحها هنا.</p>
+
+  <h3>4.1 تسجيل الدخول</h3>
+  <p>يدخل المسؤول باسم المستخدم وكلمة المرور. كلمات المرور لا تُخزن كنص، بل كبصمة مشفرة (SHA-256 مع Salt). تنتهي الجلسة تلقائياً بعد 12 ساعة.</p>
+  <figure class="wide s60"><img src="img/a1-login.jpg"><figcaption>شاشة دخول مسؤول الحركة</figcaption></figure>
+
+  <h3>4.2 الخطوط والمواعيد</h3>
+  <p>إضافة خط جديد أو تعديل خط موجود: اسم الخط، و<b>خط المسير</b> (كل محطة في سطر)، و<b>مواعيد الانطلاق</b> مفصولة بفواصل، و<b>مدة الوصول</b> بالدقائق. يرتّب النظام المواعيد تلقائياً ويحذف المكرر منها. المواعيد تُكتب مثل الجدول الرسمي: من 6:00 إلى 11:59 صباحاً، ومن 12:00 إلى 5:59 مساءً (أي أن 01:00 تعني الواحدة ظهراً).</p>
+  <figure class="wide"><img src="img/a3-areas.jpg"><figcaption>تبويب الخطوط والمواعيد</figcaption></figure>
+
+  <h3>4.3 الباصات</h3>
+  <p>إضافة باص: رقمه، وعدد مقاعده (من 1 إلى 100)، والخط الذي يمشي عليه، والسائق المسؤول عنه. يظهر لكل باص هل هو متاح أو في رحلة.</p>
+  <figure class="wide"><img src="img/a3-buses.jpg"><figcaption>تبويب الباصات</figcaption></figure>
+
+  <h3>4.4 السائقون</h3>
+  <p>إضافة سائق: الاسم، والهاتف، واسم المستخدم، وكلمة المرور. عند حذف سائق تُلغى جلساته المفتوحة فوراً.</p>
+  <figure class="wide"><img src="img/a3-drivers.jpg"><figcaption>تبويب السائقين</figcaption></figure>
+
+  <h3>4.5 الرحلات والخريطة المباشرة</h3>
+  <p>يعرض هذا التبويب جميع الرحلات الجارية مع حالتها وعدّاداتها، و<b>خريطة مباشرة</b> عليها كل باص يشارك موقعه. ويستطيع المسؤول من هنا إلغاء رحلة أو إنهاءها.</p>
+  <figure class="wide"><img src="img/a4-trips.jpg"><figcaption>الخريطة المباشرة. ملاحظة: صور الشوارع لا تظهر في هذه الصورة لأنها أُخذت على جهاز بدون إنترنت، وتظهر طبيعياً عند الاتصال بالإنترنت.</figcaption></figure>
+
+  <h3>4.6 التقارير</h3>
+  <p>تقارير لفترة يختارها المسؤول (اليوم، أو الأسبوع، أو الشهر، أو الكل): عدد الطلبات، وعدد الرحلات والطلاب الذين تم نقلهم، و<b>متوسط انتظار الطالب</b>، و<b>متوسط وصول الباص</b> مقارنة بالمتوقع، و<b>ساعة الذروة</b>، و<b>أكثر الخطوط طلباً</b>، وتوزيع الطلبات على ساعات اليوم. ويمكن <b>تصدير التقرير إلى Excel</b> بصيغة CSV.</p>
+  <figure class="wide"><img src="img/a4-reports.jpg"><figcaption>تبويب التقارير (أرقام من تجربة قصيرة)</figcaption></figure>
+
+  <h3>4.7 سجل العمليات</h3>
+  <p>كل عملية تُسجّل مع وقتها ومن قام بها، مثل: «إرسال الباص 7 إلى خط سحاب مع 7 طالب»، و«انطلق الباص 7 نحو سحاب»، و«وصل الباص 7 إلى سحاب». وعند الانطلاق التلقائي يُسجّل الحدث باسم «النظام»: «انتهى وقت الانتظار وانطلق الباص 7 من سحاب». السجل محفوظ أيضاً في ملف <span class="en">logs/israa_bus.log</span>.</p>
+  <figure class="wide"><img src="img/a4-activity.jpg"><figcaption>سجل العمليات</figcaption></figure>
+
+  <h3>4.8 الإعدادات</h3>
+  <p>تعديل <b>مدة الانتظار التلقائي</b> (10 دقائق افتراضياً)، وتغيير كلمة مرور مسؤول الحركة.</p>
+  <figure class="wide"><img src="img/a4-settings.jpg"><figcaption>الإعدادات</figcaption></figure>
+
+  <h3>4.9 قائمة التحكم في شاشة الخادم</h3>
+  <p>عند تشغيل الخادم تظهر في نافذته قائمة نصية (Console Menu) لمتابعة النظام دون متصفح. هذا مثال حقيقي من تشغيل الخادم:</p>
+<pre class="console">========== Israa Bus - Console ==========
+  1) Summary
+  2) Waiting students per line
+  3) Running trips
+  4) Buses
+  5) Activity log (last 15)
+  6) Today's report
+  7) Save data now
+  0) Stop the server
+=========================================
+Web: http://localhost:8080/   choose&gt; 1
+
+Lines: 47 | Buses: 2 | Drivers: 2
+Waiting students: 9 | Running trips: 1 | Wait time: 10 min</pre>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">5</span>الخوارزميات والمنطق الذكي<span class="mk">@@s5@@</span></h2>
+
+  <h3>5.1 الاقتراح الذكي لإرسال الباصات</h3>
+  <p>يقوم بهذه المهمة الكلاس <span class="en">DispatchAdvisor</span> على مرحلتين:</p>
+  <h4>المرحلة الأولى: ترتيب الخطوط حسب الأولوية</h4>
+  <p>لكل خط فيه طلاب منتظرون، تُحسب درجة أولوية:</p>
+  <div class="box navy" style="text-align:center; font-size:12.5pt">
+    الأولوية = (عدد الطلاب × 10) + مدة انتظار أقدم طالب بالدقائق (بحد أقصى 60) + (30 − الدقائق المتبقية لموعد الرحلة القادمة)
+    <div class="muted" style="font-size:10pt">الجزء الأخير يُضاف فقط إذا كان موعد الرحلة القادمة في الجدول خلال 30 دقيقة.</div>
+  </div>
+  <p>توضع الخطوط في طابور أولوية <span class="en">std::priority_queue</span>، فيخرج الخط الأكثر استعجالاً أولاً. في مثال الفصل 3: خط سحاب فيه 7 طلاب فأخذ 70، ومأدبا الشرقي فيه 4 طلاب فأخذ 40.</p>
+  <h4>المرحلة الثانية: اختيار الباص (Best Fit)</h4>
+  <p>لكل خط بالترتيب، يُختار أفضل باص <b>متاح</b>، أي له سائق، وليس هو ولا سائقه في رحلة أخرى. ترتيب التفضيل كالتالي:</p>
+  <ol>
+    <li>الباص الذي يخدم هذا الخط.</li>
+    <li>الباص الذي تكفي مقاعده جميع الطلاب.</li>
+    <li>من بين الباصات التي تكفي، <b>أصغرها</b> حتى لا نهدر باصاً كبيراً. وإذا لم يكفِ أي باص، يُختار <b>أكبرها</b>.</li>
+  </ol>
+  <p>لا يُقترح الباص نفسه لخطين في نفس الوقت.</p>
+
+  <h3>5.2 الانطلاق التلقائي بعد 10 دقائق</h3>
+  <p>الكلاس <span class="en">Scheduler</span> يشغّل خيطاً (Thread) في الخلفية يستدعي الدالة <span class="en">TransportService::tick()</span> كل ثانية. تمر هذه الدالة على كل رحلة حالتها «ينتظر»، فإذا انتهى وقت انتظارها حوّلتها إلى «انطلق» وسجّلت ذلك في سجل العمليات. يستخدم الخيط <span class="en">condition_variable</span> لينام بين الدورات دون استهلاك المعالج، ولكي يتوقف فوراً عند إغلاق البرنامج.</p>
+
+  <h3>5.3 منع الطلبات المزعجة بدون تسجيل دخول</h3>
+  <p>بما أن الطالب لا يسجّل دخوله، وضعنا طبقتين من الحماية:</p>
+  <ul>
+    <li><b>معرّف الجهاز:</b> لكل جهاز معرّف عشوائي محفوظ عليه. الجهاز الواحد لا يستطيع أن يكون له أكثر من طلب واحد في نفس الوقت.</li>
+    <li><b>محدد المعدل (Rate Limiter):</b> يسمح بـ 40 طلباً كحد أقصى من نفس عنوان الشبكة (IP) كل 10 دقائق، بخوارزمية <b>النافذة المنزلقة</b> (Sliding Window) باستخدام <span class="en">std::deque</span> لكل عنوان. الطلب الزائد يُرفض برمز 429. وعند تشغيل الموقع خلف خادم وسيط على الإنترنت، يقرأ النظام عنوان الطالب الحقيقي من الترويسة المخصصة لذلك.</li>
+  </ul>
+
+  <h3>5.4 حساب الموعد القادم</h3>
+  <p>الجدول الرسمي يكتب المواعيد بنظام 12 ساعة دون «ص/م». لذلك يعتبر النظام أي موعد من 6:00 إلى 11:59 صباحاً، وأي موعد من 12:00 إلى 5:59 مساءً، فتصبح 01:00 هي 13:00. بهذه القاعدة تُرتّب المواعيد ويُحدد أقرب موعد قادم، فيظهر للطالب مميزاً باللون العنابي، وتنشطب المواعيد التي مضت.</p>
+
+  <h3>5.5 أخذ الطلاب من قائمة الانتظار</h3>
+  <p>عند إرسال باص إلى خط، تُرتّب طلبات الخط حسب وقت الطلب (<span class="en">std::stable_sort</span>)، ويأخذ الباص أقدم الطلاب بعدد مقاعده. يبقى الباقون في الانتظار للباص التالي، مع الحفاظ على ترتيبهم.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">6</span>التصميم البرمجي وهيكل الملفات<span class="mk">@@s6@@</span></h2>
+
+  <h3>6.1 الطبقات (Layered Architecture)</h3>
+  <p>الخادم مقسم إلى طبقات، وكل طبقة تعتمد فقط على الطبقات التي تحتها. هذا يسهّل فهم الكود وتعديله واختباره: الكلاسات الأساسية (models) مثلاً لا تعرف شيئاً عن الويب، لذلك نختبرها دون تشغيل خادم.</p>
+  <div class="layers">
+    <div class="layer web"><div class="name">public/</div><div class="body">واجهات الطالب والسائق والمسؤول (HTML/CSS/JS) تتصل بالخادم عبر HTTP + JSON</div></div>
+    <div class="arrow">▼</div>
+    <div class="layer"><div class="name">server/</div><div class="body"><span class="cls">ApiServer</span>: يستقبل الطلبات، ويتحقق من الصلاحيات، ويحوّل الأخطاء إلى رموز HTTP</div></div>
+    <div class="layer"><div class="name">services/</div><div class="body"><span class="cls">TransportService</span>: منطق العمل · <span class="cls">DispatchAdvisor</span>: الاقتراح الذكي · <span class="cls">ReportService</span>: التقارير · <span class="cls">AuthService</span>: الدخول والجلسات</div></div>
+    <div class="layer"><div class="name">storage/</div><div class="body"><span class="cls">Database</span>: البيانات في الذاكرة، وحفظها وتحميلها من data.json، وأقفال القراءة والكتابة</div></div>
+    <div class="layer"><div class="name">models/</div><div class="body"><span class="cls">Area · Bus · Trip · User / Admin / Driver · Records</span>: الكيانات الأساسية</div></div>
+    <div class="layer"><div class="name">core/</div><div class="body"><span class="cls">Repository&lt;T&gt; · Errors · Logger · RateLimiter · Scheduler · TimeUtils · Sha256</span>: أدوات عامة</div></div>
+    <div class="layer"><div class="name">cli/</div><div class="body"><span class="cls">ConsoleMenu</span>: قائمة التحكم النصية في نافذة الخادم</div></div>
+  </div>
+
+  <h3>6.2 هيكل الملفات</h3>
+<pre>israa-bus/
+├── backend/
+│   ├── include/ib/          header files (.h)
+│   │   ├── core/            Repository, Errors, Logger, RateLimiter, Scheduler, TimeUtils, Sha256
+│   │   ├── models/          Area, Bus, Trip, User (Admin, Driver), Records
+│   │   ├── services/        TransportService, DispatchAdvisor, ReportService, AuthService
+│   │   ├── storage/         Database
+│   │   ├── server/          ApiServer
+│   │   ├── cli/             ConsoleMenu
+│   │   └── data/            DefaultLines  (the 47 official lines, 2026-2027)
+│   ├── src/                 implementation files (.cpp) + main.cpp
+│   ├── tests/test_main.cpp  unit tests
+│   ├── third_party/         cpp-httplib, nlohmann/json, doctest
+│   └── CMakeLists.txt
+├── public/                  index.html (student), driver.html, admin.html, assets/
+├── docs/                    documentation and UML diagrams
+├── windows/                 israa_bus.exe, israa_tests.exe
+├── Dockerfile               deploy on a cloud server
+└── start-windows.bat, share-link-windows.bat, build-*.bat/.sh</pre>
+
+  <h3>6.3 مسار طلب «أحتاج باص» داخل الكود</h3>
+  <ol>
+    <li>المتصفح يرسل <span class="en">POST /api/student/request</span> ومعه معرّف الجهاز ورقم الخط.</li>
+    <li><span class="en">ApiServer</span> يأخذ <b>قفل كتابة</b> على البيانات ويستدعي <span class="en">TransportService::requestBus</span>.</li>
+    <li><span class="en">RateLimiter::allow</span> يتحقق من أن عنوان الشبكة لم يتجاوز الحد.</li>
+    <li>إذا وُجد باص قادم على نفس الخط وفيه مقعد فارغ، يُضاف الطالب إليه (<span class="en">Trip::addRider</span>). وإلا يُضاف إلى قائمة الانتظار.</li>
+    <li>تُسجّل العملية، ويحفظ <span class="en">Database::save</span> البيانات في الملف، ثم يُفك القفل ويُرد على المتصفح بـ JSON.</li>
+    <li>لوحة المسؤول تسأل كل 4 ثوانٍ، فيظهر الطلب، ويعيد <span class="en">DispatchAdvisor</span> حساب الاقتراحات.</li>
+  </ol>
+
+  <h3>6.4 أنماط التصميم (Design Patterns)</h3>
+  <table class="t">
+    <tr><th>النمط</th><th>أين</th><th>الفائدة</th></tr>
+    <tr><td class="k">Singleton</td><td><span class="en">Logger</span></td><td>نسخة واحدة لتسجيل الأحداث في كل البرنامج.</td></tr>
+    <tr><td class="k">Factory Method</td><td><span class="en">User::fromJson</span></td><td>ينشئ Admin أو Driver حسب البيانات المحفوظة.</td></tr>
+    <tr><td class="k">Repository</td><td><span class="en">Repository&lt;T&gt;</span></td><td>طريقة موحدة للإضافة والبحث والحذف لكل أنواع البيانات.</td></tr>
+    <tr><td class="k">State Machine</td><td><span class="en">Trip</span></td><td>يمنع الانتقالات غير المنطقية بين حالات الرحلة.</td></tr>
+    <tr><td class="k">PIMPL</td><td><span class="en">ApiServer</span></td><td>يخفي تفاصيل مكتبة HTTP عن باقي المشروع، فيصبح البناء أسرع.</td></tr>
+    <tr><td class="k">RAII</td><td><span class="en">Scheduler</span>، الأقفال</td><td>تحرير الموارد تلقائياً حتى عند حدوث استثناء.</td></tr>
+    <tr><td class="k">Dependency Injection</td><td><span class="en">main.cpp</span></td><td>كل خدمة تستلم ما تحتاجه في الـ constructor، فيسهل اختبارها.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">7</span>مفاهيم <bdi dir="ltr">C++</bdi> المطبقة في المشروع<span class="mk">@@s7@@</span></h2>
+  <p>يوضح الجدول أين طُبق كل مفهوم من مفاهيم المادة داخل الكود، وما فائدته في المشروع.</p>
+  <table class="t">
+    <tr><th style="width:27%">المفهوم</th><th style="width:30%">أين في الكود</th><th>ماذا يفعل</th></tr>
+    <tr><td class="k">Classes و Encapsulation</td><td><span class="en">Area</span>، <span class="en">Bus</span>، <span class="en">Trip</span></td><td>البيانات <span class="en">private</span>، والتعديل يتم فقط عبر دوال تتحقق من صحة القيم وترمي <span class="en">ValidationError</span>.</td></tr>
+    <tr><td class="k">الوراثة (Inheritance)</td><td><span class="en">models/User.h</span></td><td><span class="en">Admin</span> و<span class="en">Driver</span> يرثان من <span class="en">User</span>.</td></tr>
+    <tr><td class="k">Abstract Class و Pure Virtual</td><td><span class="en">User::role()</span>، <span class="en">User::can()</span></td><td>لا يمكن إنشاء <span class="en">User</span> مباشرة، بل يجب أن يكون مسؤولاً أو سائقاً.</td></tr>
+    <tr><td class="k">تعدد الأشكال (Polymorphism)</td><td><span class="en">AuthService::require</span></td><td>تستدعي <span class="en">user.can(permission)</span> على مرجع من نوع <span class="en">User&amp;</span>، وكل نوع يجيب حسب صلاحياته.</td></tr>
+    <tr><td class="k">override و final</td><td><span class="en">Driver::toJson()</span>، <span class="en">class Admin final</span></td><td>إعادة تعريف دوال الأب واستدعاء نسختها، ومنع الوراثة من الكلاس النهائي.</td></tr>
+    <tr><td class="k">dynamic_cast</td><td><span class="en">Database::findDriver</span></td><td>يتأكد أن المستخدم سائق فعلاً، ويرجع <span class="en">nullptr</span> إن لم يكن كذلك.</td></tr>
+    <tr><td class="k">الاستثناءات المخصصة</td><td><span class="en">core/Errors.h</span></td><td>شجرة أخطاء ترث من <span class="en">std::runtime_error</span>، ولكل خطأ رمز HTTP خاص به عبر دالة virtual.</td></tr>
+    <tr><td class="k">Class Template</td><td><span class="en">Repository&lt;T&gt;</span></td><td>كلاس واحد يخدم الخطوط والباصات والرحلات والمستخدمين.</td></tr>
+    <tr><td class="k">Function Template Overloading</td><td><span class="en">entityId(const T&amp;)</span>، <span class="en">entityId(unique_ptr&lt;T&gt;)</span></td><td>الكود نفسه يعمل مع القيم ومع المؤشرات الذكية.</td></tr>
+    <tr><td class="k">Variadic Templates و Fold Expression</td><td><span class="en">Logger::info(Args&amp;&amp;...)</span></td><td>تجمع أي عدد من القيم في رسالة واحدة: <span class="en">(os &lt;&lt; ... &lt;&lt; args)</span>.</td></tr>
+    <tr><td class="k">enum class و State Machine</td><td><span class="en">TripStatus</span></td><td>حالات الرحلة كنوع آمن، وأي انتقال خاطئ يرمي <span class="en">ConflictError</span>.</td></tr>
+    <tr><td class="k">Smart Pointers</td><td><span class="en">unique_ptr&lt;User&gt;</span>، <span class="en">unique_ptr&lt;Impl&gt;</span></td><td>لا يوجد <span class="en">new/delete</span> يدوي، ولا تسرّب للذاكرة، ولا مشكلة Object Slicing.</td></tr>
+    <tr><td class="k">RAII</td><td><span class="en">~Scheduler()</span>، <span class="en">lock_guard</span>، <span class="en">shared_lock</span></td><td>الموارد والأقفال تتحرر تلقائياً.</td></tr>
+    <tr><td class="k">تعدد الخيوط (Multithreading)</td><td><span class="en">Scheduler</span>، خيط الخادم في <span class="en">main</span></td><td>خيط للانطلاق التلقائي، وخيوط لاستقبال الطلبات، وخيط لقائمة التحكم.</td></tr>
+    <tr><td class="k">condition_variable</td><td><span class="en">Scheduler::loop</span></td><td>نوم بين الدورات مع استيقاظ فوري عند الإيقاف.</td></tr>
+    <tr><td class="k">shared_mutex</td><td><span class="en">Database::readLock/writeLock</span></td><td>عدة قرّاء في نفس الوقت، والكاتب يعمل وحده، فلا يحدث Race Condition.</td></tr>
+    <tr><td class="k">std::atomic</td><td><span class="en">main.cpp</span>، <span class="en">ApiServer</span></td><td>متغيرات مشتركة بين الخيوط دون قفل.</td></tr>
+    <tr><td class="k">STL Containers</td><td><span class="en">vector</span>، <span class="en">deque</span>، <span class="en">unordered_map</span>، <span class="en">map</span>، <span class="en">set</span></td><td>تخزين الكيانات، وسجل العمليات، والجلسات، ونوافذ محدد المعدل.</td></tr>
+    <tr><td class="k">priority_queue و Operator Overloading</td><td><span class="en">DispatchAdvisor</span>، <span class="en">Demand::operator&lt;</span></td><td>ترتيب الخطوط حسب الأولوية.</td></tr>
+    <tr><td class="k">Lambdas و STL Algorithms</td><td><span class="en">find_if</span>، <span class="en">remove_if</span>، <span class="en">count_if</span>، <span class="en">stable_sort</span>، <span class="en">max_element</span>، <span class="en">any_of</span></td><td>بحث وفرز وعدّ مختصر وواضح في كل الخدمات.</td></tr>
+    <tr><td class="k">ميزات <bdi dir="ltr">C++17</bdi></td><td><span class="en">std::optional</span>، <span class="en">std::filesystem</span>، Structured Bindings</td><td>موقع GPS اختياري، والتعامل مع الملفات، و<span class="en" style="white-space:nowrap">auto [from, to]</span>.</td></tr>
+    <tr><td class="k">File I/O</td><td><span class="en">Database</span>، <span class="en">Logger</span>، <span class="en">ReportService</span></td><td>حفظ JSON آمن، وملف سجل، وتصدير CSV.</td></tr>
+    <tr><td class="k">const و noexcept</td><td>جميع الـ getters</td><td>ضمان عدم تعديل الكائن، ووضوح الدوال التي لا ترمي استثناءات.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">8</span>مخططات UML<span class="mk">@@s8@@</span></h2>
+
+  <h3>8.1 مخطط الكلاسات (Class Diagram)</h3>
+  <p>يوضح المخطط الكلاسات الرئيسية والعلاقات بينها: الوراثة من <span class="en">User</span>، والقالب <span class="en">Repository&lt;T&gt;</span> الذي تستخدمه <span class="en">Database</span>، والخدمات التي تعتمد على قاعدة البيانات. <b>المخطط معروض بحجم كامل وبشكل أفقي في آخر هذا الفصل.</b></p>
+
+  <h3>8.2 شجرة الاستثناءات</h3>
+  <p>كل خطأ متوقع يرث من <span class="en">AppError</span> ويعيد تعريف <span class="en">httpStatus()</span>. طبقة الخادم تلتقط <span class="en">const AppError&amp;</span> مرة واحدة، وترد بالرمز والرسالة المناسبين.</p>
+  <figure class="wide s80"><img src="img/errors-diagram.svg" style="border:none; box-shadow:none"><figcaption>شجرة الاستثناءات</figcaption></figure>
+  <table class="t compact">
+    <tr><th>الاستثناء</th><th>رمز HTTP</th><th>مثال</th></tr>
+    <tr><td class="k">ValidationError</td><td>400</td><td>عدد مقاعد خارج المدى 1–100</td></tr>
+    <tr><td class="k">AuthError</td><td>401</td><td>كلمة مرور خاطئة أو جلسة منتهية</td></tr>
+    <tr><td class="k">ForbiddenError</td><td>403</td><td>سائق يحاول إرسال باص</td></tr>
+    <tr><td class="k">NotFoundError</td><td>404</td><td>«الرحلة غير موجودة»</td></tr>
+    <tr><td class="k">ConflictError</td><td>409</td><td>الضغط على «وصلت» قبل «انطلقت»</td></tr>
+    <tr><td class="k">TooManyRequestsError</td><td>429</td><td>طلبات كثيرة من نفس الشبكة</td></tr>
+  </table>
+
+  <h3>8.3 مخطط حالات الرحلة (State Diagram)</h3>
+  <p>تبدأ الرحلة عندما يرسل مسؤول الحركة باصاً، وتنتقل بين الحالات بالترتيب. الانتقال الأخضر يحدث <b>تلقائياً</b> داخل الخادم، والباقي بضغطة زر.</p>
+  <div class="sm">
+    <div class="start">● مسؤول الحركة يرسل الباص</div>
+    <div class="row">
+      <div class="st"><b>تم التخصيص</b><span>Assigned</span></div>
+      <div class="ar"><i>←</i>السائق «انطلقت»</div>
+      <div class="st"><b>في الطريق</b><span>EnRoute</span></div>
+      <div class="ar"><i>←</i>السائق «وصلت»</div>
+      <div class="st"><b>ينتظر</b><span>Waiting</span></div>
+      <div class="ar auto"><i>←</i>تلقائياً بعد 10 د<br>(Scheduler)</div>
+      <div class="st auto"><b>انطلق</b><span>Departed</span></div>
+      <div class="ar"><i>←</i>«تم إيصال الطلاب»</div>
+      <div class="st done"><b>اكتملت</b><span>Completed</span></div>
+    </div>
+    <div class="cancel"><div><b>أُلغيت (Cancelled):</b> يستطيع مسؤول الحركة إلغاء الرحلة وهي في حالة «تم التخصيص» أو «في الطريق» أو «ينتظر»، فيعود طلابها إلى قائمة الانتظار.</div><div class="muted" style="font-size:8.5pt">أي انتقال آخر ← ConflictError (409)</div></div>
+  </div>
+
+  <div class="rot-page">
+    <figure><img src="img/class-diagram.svg"></figure>
+    <div style="position:absolute; bottom:0; width:100%; text-align:center" class="muted">مخطط الكلاسات (Class Diagram): أدر الصفحة لقراءته</div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">9</span>أمثلة من الكود مع الشرح<span class="mk">@@s9@@</span></h2>
+
+  <h3>9.1 الوراثة وتعدد الأشكال: User و Admin و Driver</h3>
+  <p><span class="en">User</span> كلاس مجرد فيه دوال <span class="en">virtual</span> صافية (<span class="en">= 0</span>). كل كلاس ابن يحدد صلاحياته في <span class="en">can()</span>: المسؤول يستطيع كل شيء ما عدا القيادة، والسائق يستطيع القيادة فقط.</p>
+<pre><span class="k">class</span> <span class="t">User</span> {
+<span class="k">public</span>:
+    <span class="k">virtual</span> ~User() = <span class="k">default</span>;
+    <span class="k">virtual</span> Role role() <span class="k">const noexcept</span> = 0;
+    <span class="k">virtual bool</span> can(Permission p) <span class="k">const noexcept</span> = 0;
+    <span class="k">virtual</span> size_t minPasswordLength() <span class="k">const noexcept</span> { <span class="k">return</span> 4; }
+    <span class="c">/// Factory method: creates an Admin or a Driver depending on j["role"].</span>
+    <span class="k">static</span> std::unique_ptr&lt;User&gt; fromJson(<span class="k">const</span> json&amp; j);
+    ...
+};
+
+<span class="k">class</span> <span class="t">Admin</span> <span class="k">final</span> : <span class="k">public</span> User {
+    <span class="k">bool</span> can(Permission p) <span class="k">const noexcept override</span> { <span class="k">return</span> p != Permission::DriveTrips; }
+    size_t minPasswordLength() <span class="k">const noexcept override</span> { <span class="k">return</span> 6; }
+};
+
+<span class="k">class</span> <span class="t">Driver</span> <span class="k">final</span> : <span class="k">public</span> User {
+    <span class="k">bool</span> can(Permission p) <span class="k">const noexcept override</span> { <span class="k">return</span> p == Permission::DriveTrips; }
+};</pre>
+
+  <h3>9.2 حالات الرحلة (State Machine)</h3>
+  <p>كل انتقال يتحقق أولاً من الحالة الحالية عبر <span class="en">require</span>، وإن كانت غير صحيحة يرمي <span class="en">ConflictError</span> برسالة عربية تصل إلى المستخدم.</p>
+<pre><span class="k">void</span> Trip::start(Ms now) {
+    require(TripStatus::Assigned, <span class="s">"الرحلة بدأت مسبقاً أو تم إلغاؤها"</span>);
+    status_ = TripStatus::EnRoute;
+    startedAt_ = now;
+}
+<span class="k">void</span> Trip::arrive(Ms now) {
+    require(TripStatus::EnRoute, <span class="s">"يجب الضغط على «انطلقت» قبل «وصلت»"</span>);
+    status_ = TripStatus::Waiting;
+    arrivedAt_ = now;
+}
+<span class="k">bool</span> Trip::departIfDue(Ms now) {          <span class="c">// called every second by the Scheduler</span>
+    <span class="k">if</span> (status_ != TripStatus::Waiting || now &lt; departureTime()) <span class="k">return false</span>;
+    status_ = TripStatus::Departed;
+    departedAt_ = departureTime();
+    <span class="k">return true</span>;
+}</pre>
+
+  <h3>9.3 الخيط الخلفي (Scheduler)</h3>
+  <p>ينام الخيط مدة ثانية باستخدام <span class="en">condition_variable</span>، لكنه يستيقظ فوراً إذا طُلب إيقافه. وأي استثناء داخل المهمة يُسجّل ولا يوقف البرنامج.</p>
+<pre><span class="k">void</span> Scheduler::loop() {
+    std::unique_lock&lt;std::mutex&gt; lock(mutex_);
+    <span class="k">while</span> (!stopRequested_) {
+        <span class="c">// sleeps for `interval_` but wakes up immediately when stop() is called</span>
+        <span class="k">if</span> (cv_.wait_for(lock, interval_, [<span class="k">this</span>] { <span class="k">return</span> stopRequested_; })) <span class="k">break</span>;
+        lock.unlock();
+        <span class="k">try</span> { task_(); }
+        <span class="k">catch</span> (<span class="k">const</span> std::exception&amp; e) { Logger::instance().error(<span class="s">"scheduler task failed: "</span>, e.what()); }
+        lock.lock();
+    }
+}
+Scheduler::~Scheduler() { stop(); }          <span class="c">// RAII: the thread is always joined</span></pre>
+
+  <h3>9.4 القالب Repository&lt;T&gt;</h3>
+<pre><span class="k">template</span> &lt;<span class="k">typename</span> T&gt; <span class="k">int</span> entityId(<span class="k">const</span> T&amp; item) { <span class="k">return</span> item.id(); }
+<span class="k">template</span> &lt;<span class="k">typename</span> T&gt; <span class="k">int</span> entityId(<span class="k">const</span> std::unique_ptr&lt;T&gt;&amp; item) { <span class="k">return</span> item-&gt;id(); }
+
+<span class="k">template</span> &lt;<span class="k">typename</span> T&gt;
+<span class="k">class</span> <span class="t">Repository</span> {
+<span class="k">public</span>:
+    T* find(<span class="k">int</span> id) <span class="k">noexcept</span> {
+        <span class="k">auto</span> it = std::find_if(items_.begin(), items_.end(), [id](<span class="k">const</span> T&amp; x) { <span class="k">return</span> entityId(x) == id; });
+        <span class="k">return</span> it == items_.end() ? <span class="k">nullptr</span> : &amp;*it;
+    }
+    T&amp; get(<span class="k">int</span> id) {                         <span class="c">// throws NotFoundError</span>
+        <span class="k">if</span> (T* item = find(id)) <span class="k">return</span> *item;
+        <span class="k">throw</span> NotFoundError(notFoundMessage_);
+    }
+    ...
+<span class="k">private</span>:
+    std::vector&lt;T&gt; items_;
+};
+<span class="c">// used as: Repository&lt;Area&gt;, Repository&lt;Bus&gt;, Repository&lt;Trip&gt;, Repository&lt;std::unique_ptr&lt;User&gt;&gt;</span></pre>
+
+  <h3>9.5 درجة الأولوية في الاقتراح الذكي</h3>
+<pre><span class="k">int</span> DispatchAdvisor::score(<span class="k">int</span> pending, <span class="k">int</span> waitedMinutes, <span class="k">int</span> minutesToNextDeparture) {
+    <span class="k">int</span> s = pending * 10 + std::min(waitedMinutes, 60);
+    <span class="k">if</span> (minutesToNextDeparture &gt;= 0 &amp;&amp; minutesToNextDeparture &lt;= 30) s += 30 - minutesToNextDeparture;
+    <span class="k">return</span> s;
+}
+<span class="k">struct</span> <span class="t">Demand</span> {
+    <span class="k">int</span> score; <span class="k">const</span> Area* area; <span class="k">int</span> pending; <span class="k">int</span> waited;
+    <span class="k">bool operator</span>&lt;(<span class="k">const</span> Demand&amp; o) <span class="k">const</span> { <span class="k">return</span> score &lt; o.score; }  <span class="c">// max-heap</span>
+};
+std::priority_queue&lt;Demand&gt; queue;</pre>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">10</span>تخزين البيانات والأمان<span class="mk">@@s10@@</span></h2>
+
+  <h3>10.1 تخزين البيانات</h3>
+  <ul>
+    <li>تُحفظ جميع البيانات (الخطوط، والباصات، والمستخدمين، والرحلات، والطلبات، والسجل، والإعدادات) في ملف <span class="en">data.json</span>.</li>
+    <li><b>الحفظ الآمن:</b> تُكتب البيانات أولاً في ملف مؤقت، ثم يُعاد تسميته. لذلك لا يتلف الملف إذا انقطعت الكهرباء أثناء الحفظ.</li>
+    <li><b>ملف تالف:</b> إذا وُجد الملف تالفاً، يحفظ النظام نسخة منه باسم <span class="en">data.json.broken</span> ويبدأ ببيانات جديدة بدل أن يتوقف.</li>
+    <li><b>ترقية الإصدارات:</b> لكل ملف رقم إصدار. عند فتح ملف من إصدار قديم، يحوّله النظام تلقائياً إلى الصيغة الجديدة دون فقدان السائقين والباصات.</li>
+    <li><b>تقليم السجل:</b> يُحتفظ بعدد محدود من السجلات القديمة حتى لا يكبر الملف بلا حدود.</li>
+  </ul>
+
+  <h3>10.2 الأمان</h3>
+  <table class="t">
+    <tr><th>الخطر</th><th>الحل في المشروع</th></tr>
+    <tr><td class="k">سرقة كلمات المرور من الملف</td><td>تُخزن كلمات المرور كبصمة SHA-256 مع Salt عشوائي لكل مستخدم، وليس كنص.</td></tr>
+    <tr><td class="k">الوصول دون صلاحية</td><td>كل عملية تتطلب جلسة (Token) مكونة من 48 رمزاً عشوائياً تنتهي بعد 12 ساعة، وصلاحية مناسبة لنوع المستخدم. السائق لا يستطيع التحكم برحلة سائق آخر.</td></tr>
+    <tr><td class="k">دخول سائق من صفحة المسؤول</td><td>يُرفض الدخول إذا كان نوع الحساب لا يطابق الصفحة.</td></tr>
+    <tr><td class="k">إغراق النظام بطلبات وهمية</td><td>معرّف جهاز لكل طالب، ومحدد معدل 40 طلباً لكل 10 دقائق من نفس الشبكة.</td></tr>
+    <tr><td class="k">إدخال بيانات غير صحيحة</td><td>كل الكيانات تتحقق من قيمها: الأطوال، والمدى، وصيغة المواعيد، وتكرار أسماء المستخدمين. ويُرفض أي طلب غير صالح بخطأ 400.</td></tr>
+    <tr><td class="k">تعارض الطلبات المتزامنة</td><td>أقفال <span class="en">shared_mutex</span>: قراءة متوازية، وكتابة حصرية.</td></tr>
+    <tr><td class="k">حقن نصوص في الصفحات (XSS)</td><td>كل نص يأتي من البيانات يُعرض بعد تحويل رموزه الخاصة، عبر الدالة <span class="en">IB.esc</span>.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">11</span>واجهة برمجة التطبيقات (API)<span class="mk">@@s11@@</span></h2>
+  <p>جميع الطلبات والردود بصيغة JSON. وعند حدوث خطأ يكون الرد بالشكل <span class="en">{"error": "...", "kind": "ConflictError"}</span> مع رمز HTTP المناسب.</p>
+  <table class="t compact">
+    <tr><th style="width:42%">الطلب</th><th>الوظيفة</th></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">عام (بدون تسجيل دخول)</td></tr>
+    <tr><td><span class="en">GET /api/health</span></td><td>حالة الخادم وعدد الخطوط والباصات</td></tr>
+    <tr><td><span class="en">GET /api/areas</span></td><td>الخطوط مع عدد المنتظرين والموعد القادم</td></tr>
+    <tr><td><span class="en">GET /api/student/status</span></td><td>حالة طلب الطالب ورحلته وموقع الباص</td></tr>
+    <tr><td><span class="en">POST /api/student/request</span></td><td>زر «أحتاج باص»</td></tr>
+    <tr><td><span class="en">POST /api/student/cancel</span></td><td>إلغاء الطلب</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">تسجيل الدخول</td></tr>
+    <tr><td><span class="en">POST /api/login</span> · <span class="en">/api/logout</span></td><td>بدء الجلسة وإنهاؤها</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">مسؤول الحركة</td></tr>
+    <tr><td><span class="en">GET /api/admin/overview</span></td><td>كل بيانات اللوحة مع الاقتراحات الذكية</td></tr>
+    <tr><td><span class="en">GET /api/admin/live</span></td><td>مواقع الباصات للخريطة</td></tr>
+    <tr><td><span class="en">GET /api/admin/activity</span></td><td>سجل العمليات</td></tr>
+    <tr><td><span class="en">GET /api/admin/reports?range=</span></td><td>التقارير (today / week / month / all)</td></tr>
+    <tr><td><span class="en">GET /api/admin/reports/export.csv</span></td><td>تصدير التقرير إلى Excel</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/areas</span></td><td>إدارة الخطوط والمواعيد</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/buses</span></td><td>إدارة الباصات</td></tr>
+    <tr><td><span class="en">POST/PUT/DELETE /api/admin/drivers</span></td><td>إدارة السائقين</td></tr>
+    <tr><td><span class="en">POST /api/admin/dispatch</span></td><td>إرسال باص إلى خط</td></tr>
+    <tr><td><span class="en">POST /api/admin/trips/{id}/cancel|finish</span></td><td>إلغاء رحلة أو إنهاؤها</td></tr>
+    <tr><td><span class="en">POST /api/admin/settings</span> · <span class="en">/password</span></td><td>مدة الانتظار وكلمة المرور</td></tr>
+    <tr><td colspan="2" style="background:#EEF0F7; font-weight:700">السائق</td></tr>
+    <tr><td><span class="en">GET /api/driver/me</span></td><td>بيانات السائق ورحلاته</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/start</span></td><td>«انطلقت»</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/arrive</span></td><td>«وصلت» (يبدأ عداد الانتظار)</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/complete</span></td><td>«تم إيصال الطلاب»</td></tr>
+    <tr><td><span class="en">POST /api/driver/trips/{id}/location</span></td><td>إرسال موقع GPS</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">12</span>الاختبار (Unit Testing)<span class="mk">@@s12@@</span></h2>
+  <p>يحتوي الملف <span class="en">backend/tests/test_main.cpp</span> على <b>17 حالة اختبار</b> تضم <b>113 فحصاً</b>، مكتوبة بمكتبة doctest. تختبر هذه الحالات الكلاسات والخدمات مباشرة دون تشغيل الخادم، وتستخدم ملف بيانات مؤقتاً حتى لا تؤثر على البيانات الحقيقية.</p>
+  <table class="t compact">
+    <tr><th>#</th><th>الاختبار</th><th>ماذا يتحقق منه</th></tr>
+    <tr><td>1</td><td><span class="en">time: normalize schedule times</span></td><td>توحيد صيغة المواعيد المكتوبة بأشكال مختلفة</td></tr>
+    <tr><td>2</td><td><span class="en">01:00 in the schedule means 1 PM</span></td><td>قاعدة الصباح والمساء في الجدول</td></tr>
+    <tr><td>3</td><td><span class="en">Area validates and sorts its times</span></td><td>ترتيب المواعيد وحذف المكرر ورفض القيم الخاطئة</td></tr>
+    <tr><td>4</td><td><span class="en">Bus validation</span></td><td>عدد المقاعد ورقم الباص</td></tr>
+    <tr><td>5</td><td><span class="en">User hierarchy: permissions</span></td><td>صلاحيات Admin وDriver عبر تعدد الأشكال</td></tr>
+    <tr><td>6</td><td><span class="en">User::fromJson factory</span></td><td>إنشاء النوع الصحيح من البيانات المحفوظة</td></tr>
+    <tr><td>7</td><td><span class="en">Repository&lt;T&gt; values and unique_ptr</span></td><td>القالب مع القيم والمؤشرات الذكية</td></tr>
+    <tr><td>8</td><td><span class="en">Trip state machine</span></td><td>الانتقالات المسموحة والممنوعة والانطلاق التلقائي</td></tr>
+    <tr><td>9</td><td><span class="en">cancelling a trip gives the riders back</span></td><td>عودة الطلاب للانتظار عند الإلغاء</td></tr>
+    <tr><td>10</td><td><span class="en">Trip save/load round trip</span></td><td>حفظ الرحلة وتحميلها دون فقدان بيانات</td></tr>
+    <tr><td>11</td><td><span class="en">RateLimiter allows N hits per window</span></td><td>خوارزمية النافذة المنزلقة</td></tr>
+    <tr><td>12</td><td><span class="en">request → dispatch → trip flow</span></td><td>السيناريو الكامل من الطلب حتى الاكتمال</td></tr>
+    <tr><td>13</td><td><span class="en">rate limiter blocks spam</span></td><td>رفض الطلبات الزائدة من نفس الشبكة</td></tr>
+    <tr><td>14</td><td><span class="en">DispatchAdvisor: priority queue + best fit</span></td><td>ترتيب الخطوط واختيار الباص الأنسب</td></tr>
+    <tr><td>15</td><td><span class="en">reports count requests, trips, students</span></td><td>صحة أرقام التقارير وملف CSV</td></tr>
+    <tr><td>16</td><td><span class="en">Database saves and loads everything</span></td><td>الحفظ والتحميل الكامل</td></tr>
+    <tr><td>17</td><td><span class="en">old (version 0) data file is upgraded</span></td><td>ترقية ملفات البيانات القديمة</td></tr>
+  </table>
+  <h4>نتيجة التشغيل الفعلية</h4>
+<pre class="console">===============================================================================
+[doctest] test cases:  17 |  17 passed | 0 failed | 0 skipped
+[doctest] assertions: 113 | 113 passed | 0 failed |
+[doctest] Status: SUCCESS!</pre>
+  <p>بالإضافة إلى ذلك، اختُبر النظام يدوياً بالكامل من خلال المتصفح وطلبات HTTP مباشرة. شمل ذلك: الطلب والإرسال والانطلاق والوصول والانطلاق التلقائي، والصلاحيات الخاطئة، والانتقالات الممنوعة، والتقارير، والتصدير، وتتبع الموقع.</p>
+  <div class="callout">لتشغيل الاختبارات: على Windows شغّل <span class="en">run-tests-windows.bat</span>، وعلى Linux نفّذ <span class="en">./build-linux.sh test</span>.</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">13</span>التشغيل والنشر<span class="mk">@@s13@@</span></h2>
+
+  <h3>13.1 التشغيل على Windows</h3>
+  <ol>
+    <li>فك ضغط ملف المشروع.</li>
+    <li>اضغط مرتين على <span class="en">start-windows.bat</span>، فتفتح نافذة الخادم وتظهر فيها قائمة التحكم.</li>
+    <li>افتح المتصفح على <span class="en">http://localhost:8080</span>.</li>
+    <li>من جوال على نفس الشبكة، افتح <span class="en">http://IP-الجهاز:8080</span>. إذا سأل Windows Firewall، اختر Allow.</li>
+  </ol>
+  <table class="t">
+    <tr><th>الحساب</th><th>اسم المستخدم</th><th>كلمة المرور</th></tr>
+    <tr><td class="k">مسؤول الحركة</td><td><span class="en">admin</span></td><td><span class="en">admin123</span></td></tr>
+    <tr><td class="k">سائق تجريبي (باص 12)</td><td><span class="en">driver1</span></td><td><span class="en">1234</span></td></tr>
+    <tr><td class="k">سائق تجريبي (باص 7)</td><td><span class="en">driver2</span></td><td><span class="en">1234</span></td></tr>
+  </table>
+  <div class="callout">يُنصح بتغيير كلمات المرور الافتراضية قبل الاستخدام الفعلي.</div>
+
+  <h3>13.2 البناء من الكود المصدري</h3>
+  <table class="t">
+    <tr><th>البيئة</th><th>البرنامج</th><th>الاختبارات</th></tr>
+    <tr><td class="k">MinGW على Windows</td><td><span class="en">build-windows-mingw.bat</span></td><td><span class="en">run-tests-windows.bat</span></td></tr>
+    <tr><td class="k">Visual Studio 2019/2022</td><td>Open Folder ← <span class="en">backend</span> ← Build</td><td><span class="en">israa_tests</span></td></tr>
+    <tr><td class="k">Linux / macOS</td><td><span class="en">./build-linux.sh</span></td><td><span class="en">./build-linux.sh test</span></td></tr>
+    <tr><td class="k">CMake</td><td><span class="en">cmake -S backend -B build</span></td><td><span class="en">ctest --test-dir build</span></td></tr>
+  </table>
+
+  <h3>13.3 النشر برابط على الإنترنت</h3>
+  <h4>الطريقة الأولى: رابط سريع من الجهاز</h4>
+  <p>شغّل <span class="en">share-link-windows.bat</span>، فيظهر رابط HTTPS ينتهي بـ <span class="en">trycloudflare.com</span> يمكن إرساله لأي شخص. يعمل الرابط ما دام الجهاز يعمل، وهو مناسب للعرض والمناقشة.</p>
+  <h4>الطريقة الثانية: رابط ثابت على خادم سحابي</h4>
+  <p>يحتوي المشروع على <span class="en">Dockerfile</span> جاهز. يُرفع المشروع على GitHub، ثم يُربط بخدمة استضافة مثل Render، فيحصل الموقع على رابط ثابت. يقرأ الخادم الإعدادات من متغيرات البيئة: <span class="en">PORT</span> و<span class="en">DATA_DIR</span> و<span class="en">TRUST_PROXY</span>.</p>
+
+  <h3>13.4 ملاحظات</h3>
+  <p>الخريطة تحتاج اتصالاً بالإنترنت لتحميل صور الشوارع. ومشاركة موقع السائق (GPS) يسمح بها المتصفح فقط عبر HTTPS أو <span class="en">localhost</span>، والرابط السريع يوفّر HTTPS تلقائياً. ويمكن إضافة الموقع إلى شاشة الجوال كتطبيق (PWA).</p>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="chapter">
+  <h2 class="ch"><span class="num">14</span>القيود والتطوير المستقبلي والخاتمة<span class="mk">@@s14@@</span></h2>
+
+  <h3>14.1 القيود الحالية</h3>
+  <ul>
+    <li><b>التخزين في ملف JSON:</b> مناسب لحجم المشروع، لكن على مستوى الجامعة كلها يُفضّل استخدام قاعدة بيانات مثل SQLite أو PostgreSQL. التغيير سهل لأن كل التخزين معزول داخل الكلاس <span class="en">Database</span>.</li>
+    <li><b>التحديث كل 4 ثوانٍ (Polling):</b> يعمل جيداً، ويمكن تطويره إلى WebSockets لتحديث فوري بحِمل أقل.</li>
+    <li><b>عدم وجود حساب للطالب:</b> اخترنا ذلك عمداً لتسهيل الاستخدام، مع حماية بمعرّف الجهاز ومحدد المعدل.</li>
+    <li><b>مدة الوصول:</b> قيمة ثابتة لكل خط، وليست محسوبة من حركة المرور.</li>
+  </ul>
+
+  <h3>14.2 التطوير المستقبلي</h3>
+  <ul>
+    <li>دخول الطالب برقمه الجامعي من بوابة الجامعة، وتأكيد الركوب بمسح رمز QR داخل الباص.</li>
+    <li>حساب وقت الوصول من موقع GPS الفعلي وسرعة الباص بدل القيمة الثابتة.</li>
+    <li>إشعارات فورية (Push Notifications) عند انطلاق الباص ووصوله.</li>
+    <li>استخدام بيانات التقارير لاقتراح تعديلات على الجدول الرسمي حسب أوقات الذروة.</li>
+    <li>تطبيق جوال للسائق يعمل في الخلفية.</li>
+  </ul>
+
+  <h3>14.3 الخاتمة</h3>
+  <p>حقق مشروع <b>إسراء باص</b> هدفه في تحويل فكرة بسيطة، هي «زر واحد للطالب»، إلى نظام متكامل يربط الطالب ومسؤول الحركة والسائق في الوقت الحقيقي. يعرف الطالب متى يصل باصه، ويعرف المسؤول أين يرسل باصاته، ويعرف السائق متى ينطلق.</p>
+  <p>ومن الناحية الأكاديمية، طبّق المشروع معظم مفاهيم مادة <bdi dir="ltr">C++</bdi> على نظام حقيقي يعمل: الكلاسات والتغليف، والوراثة وتعدد الأشكال، والقوالب، والاستثناءات، والمؤشرات الذكية، وتعدد الخيوط والأقفال، ومكتبة STL وخوارزمياتها، والتعامل مع الملفات. وكل ذلك مع بنية منظمة في طبقات، واختبارات وحدات تضمن صحة الكود.</p>
+  <div class="box maroon" style="text-align:center; margin-top:18px">
+    <img src="img/logo-horizontal.png" style="height:16mm"><br>
+    <b>إسراء باص</b> — نظام ذكي يربط الطلب الفعلي للطلاب بالجدول الثابت، فيقلل الانتظار والرحلات الفارغة.
+  </div>
+</section>
+
+</body>
+</html>

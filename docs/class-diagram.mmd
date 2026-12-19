@@ -1,0 +1,145 @@
+classDiagram
+    direction LR
+    class User {
+        <<abstract>>
+        #int id_
+        #string name_
+        #string username_
+        #string passHash_
+        +role()* Role
+        +can(Permission)* bool
+        +minPasswordLength() size_t
+        +checkPassword(string) bool
+        +setPassword(string)
+        +toJson() json
+        +fromJson(json)$ unique_ptr~User~
+    }
+    class Admin {
+        +role() Role
+        +can(Permission) bool
+        +minPasswordLength() 6
+    }
+    class Driver {
+        -string phone_
+        +role() Role
+        +can(Permission) bool
+        +toJson() json
+    }
+    User <|-- Admin
+    User <|-- Driver
+
+    class Area {
+        -string name_
+        -int etaMinutes_
+        -vector~string~ stops_
+        -vector~string~ times_
+        +setTimes(vector)
+        +nextDeparture(int) string
+    }
+    class Bus {
+        -string number_
+        -int capacity_
+        -int driverId_
+        -vector~int~ areaIds_
+        +serves(int) bool
+    }
+    class Trip {
+        -TripStatus status_
+        -vector~StudentRequest~ riders_
+        -optional~GeoPoint~ location_
+        +start(now)
+        +arrive(now)
+        +departIfDue(now) bool
+        +complete(now)
+        +cancel(now) vector
+        +addRider(StudentRequest) bool
+    }
+    class TripStatus {
+        <<enumeration>>
+        Assigned
+        EnRoute
+        Waiting
+        Departed
+        Completed
+        Cancelled
+    }
+    Trip --> TripStatus
+
+    class Repository~T~ {
+        -vector~T~ items_
+        +add(T) T&
+        +get(int) T&
+        +find(int) T*
+        +remove(int) bool
+        +countIf(Pred) size_t
+    }
+    class Database {
+        +Repository~Area~ areas
+        +Repository~Bus~ buses
+        +Repository~Trip~ trips
+        +Repository~unique_ptr~User~~ users
+        +vector~StudentRequest~ pending
+        -shared_mutex mutex_
+        +load()
+        +save()
+        +readLock()
+        +writeLock()
+    }
+    Database *-- Repository~T~
+    Repository~T~ o-- Area
+    Repository~T~ o-- Bus
+    Repository~T~ o-- Trip
+    Repository~T~ o-- User
+
+    class TransportService {
+        +requestBus(device, areaId, ip, now) json
+        +dispatch(areaId, busId, actor, now) Trip&
+        +driverAction(driver, tripId, action, now) Trip&
+        +tick(now) bool
+    }
+    class DispatchAdvisor {
+        +suggest(now) vector~DispatchSuggestion~
+        +score(pending, waited, toNext)$ int
+        +bestBusFor(area, pending, used) Bus*
+    }
+    class ReportService {
+        +report(from, to) json
+        +exportCsv(from, to) string
+    }
+    class AuthService {
+        -unordered_map sessions_
+        +login(user, pass, role) LoginResult
+        +require(header, Permission) User&
+    }
+    class RateLimiter {
+        -unordered_map~string, deque~ hits_
+        +allow(key, now) bool
+    }
+    class Scheduler {
+        -thread thread_
+        -condition_variable cv_
+        +start()
+        +stop()
+    }
+    class ApiServer {
+        -unique_ptr~Impl~ impl_
+        +listen(host, port) bool
+    }
+    class ConsoleMenu {
+        +run(istream, ostream)
+    }
+    class Logger {
+        <<singleton>>
+        +instance()$ Logger&
+        +info(Args...)
+    }
+    TransportService --> Database
+    TransportService --> RateLimiter
+    TransportService ..> DispatchAdvisor
+    ReportService --> Database
+    AuthService --> Database
+    ApiServer --> TransportService
+    ApiServer --> AuthService
+    ApiServer --> ReportService
+    Scheduler ..> TransportService : tick() every second
+    ConsoleMenu --> Database

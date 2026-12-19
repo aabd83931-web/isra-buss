@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إسراء باص | Israa Bus</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9B1B30">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+<section class="hero"><div class="container">
+  <h1>مواصلاتك إلى الجامعة بضغطة زر</h1>
+  <p>اختر خطك واضغط «أحتاج باص» — بدون تسجيل دخول</p>
+</div></section>
+
+<main class="container">
+  <!-- step 1: choose area -->
+  <section class="section" id="areaSection">
+    <h2 class="section-title">اختر خطك / منطقتك</h2>
+    <div class="rule"></div>
+    <input class="input search" id="q" placeholder="ابحث عن منطقتك أو محطة (مثال: اليادودة)" oninput="renderAreas()">
+    <div class="circles" id="areas"></div>
+  </section>
+
+  <!-- step 2: the one button + status -->
+  <section class="section hidden" id="mainSection">
+    <div class="student-wrap" id="main"></div>
+  </section>
+</main>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/common.js"></script>
+<script>
+IB.chrome("index.html");
+const device = IB.deviceId();
+let areaId = Number(localStorage.getItem("ib_area")) || 0;
+let areas = [];
+let last = null, lastAt = 0, lastKey = "";
+
+async function loadAreas() {
+  try {
+    areas = await IB.api("/api/areas");
+  } catch (e) { IB.toast(e.message, true); return; }
+  if (areaId && !areas.find(a => a.id === areaId)) { areaId = 0; showMain(); }
+  renderAreas();
+}
+function renderAreas() {
+  const q = (document.getElementById("q").value || "").trim();
+  const list = q ? areas.filter(a => a.name.includes(q) || (a.stops || []).some(s => s.includes(q))) : areas;
+  document.getElementById("areas").innerHTML = list.length ? list.map(a => `
+    <button class="circle-card ${a.id === areaId ? "selected" : ""}" onclick="chooseArea(${a.id})">
+      <span class="ring">${IB.ICONS.pin}${a.pending ? `<span class="count">${a.pending}</span>` : ""}</span>
+      <span class="label">${IB.esc(a.name)}</span>
+      <span class="next">${IB.nextLabel(a.times)}</span>
+      <span class="meta">${a.pending ? a.pending + " بانتظار باص" : ""}</span>
+    </button>`).join("") : `<p class="empty">${areas.length ? "لا توجد نتائج" : "لم يقم مسؤول الحركة بإضافة خطوط بعد."}</p>`;
+}
+
+function chooseArea(id) {
+  areaId = id;
+  localStorage.setItem("ib_area", id);
+  showMain();
+  refresh();
+}
+function changeArea() {
+  if (last && (last.state === "pending" || last.state === "onTrip")) {
+    if (!confirm("لديك طلب حالي. هل تريد إلغاءه واختيار منطقة أخرى؟")) return;
+    cancelReq(true);
+  }
+  areaId = 0;
+  localStorage.removeItem("ib_area");
+  showMain();
+  loadAreas();
+}
+function showMain() {
+  document.getElementById("areaSection").classList.toggle("hidden", !!areaId);
+  document.getElementById("mainSection").classList.toggle("hidden", !areaId);
+}
+
+async function requestBus() {
+  const btn = document.getElementById("bigBtn");
+  if (btn) btn.disabled = true;
+  try {
+    last = await IB.api("/api/student/request", { method: "POST", body: { device, areaId } });
+    lastAt = Date.now();
+    IB.toast("تم تسجيل طلبك ✔");
+    render();
+  } catch (e) { IB.toast(e.message, true); if (btn) btn.disabled = false; }
+}
+async function cancelReq(silent) {
+  try {
+    last = await IB.api("/api/student/cancel", { method: "POST", body: { device, areaId } });
+    lastAt = Date.now();
+    if (!silent) IB.toast("تم إلغاء الطلب");
+    render();
+  } catch (e) { IB.toast(e.message, true); }
+}
+
+async function refresh() {
+  if (!areaId) return;
+  try {
+    const prev = last;
+    last = await IB.api(`/api/student/status?device=${device}&areaId=${areaId}`);
+    lastAt = Date.now();
+    // the server may know a different area for this phone (an earlier request)
+    if (last.areaId && last.areaId !== areaId) { areaId = last.areaId; localStorage.setItem("ib_area", areaId); }
+    const prevSt = prev?.trip?.status, nowSt = last?.trip?.status;
+    if (prev && nowSt && prevSt !== nowSt && ["enroute", "waiting"].includes(nowSt)) IB.ding();
+    render();
+  } catch (e) {
+    if (e.status === 0) IB.toast(e.message, true);
+  }
+}
+
+function steps(st) {
+  const order = ["pending", "assigned", "enroute", "waiting", "departed"];
+  const names = ["طلبك", "تخصيص باص", "في الطريق", "وصل", "انطلق"];
+  const idx = order.indexOf(st);
+  return `<div class="steps">${names.map((n, i) =>
+    `<div class="step ${i < idx ? "done" : i === idx ? "now" : ""}"><i>${i < idx ? "✓" : i + 1}</i>${n}</div>`).join("")}</div>`;
+}
+
+function busChips(t) {
+  return `<div class="bus-info">
+    <div class="chip"><small>رقم الباص</small>${IB.esc(t.busNumber)}</div>
+    ${t.busLine ? `<div class="chip"><small>الخط</small>${IB.esc(t.busLine)}</div>` : ""}
+    <div class="chip"><small>السائق</small>${IB.esc(t.driverName)}</div>
+    ${t.driverPhone ? `<div class="chip"><small>هاتف السائق</small><a href="tel:${IB.esc(t.driverPhone)}" dir="ltr">${IB.esc(t.driverPhone)}</a></div>` : ""}
+    <div class="chip"><small>الركاب</small>${t.riderCount} / ${t.capacity}</div>
+  </div>`;
+}
+
+function render() {
+  if (!last) return;
+  const area = last.area || areas.find(a => a.id === areaId) || { name: "" };
+  const t = last.trip;
+  const key = [last.state, t?.id, t?.status, area.id, !!t?.location].join("|");
+  const mapBox = t && t.location ? `<div id="map" class="map"></div><div class="gps on" id="gpsAgo"></div>` : "";
+  const chip = `<div class="area-chip">${IB.ICONS.pin}${IB.esc(area.name)}<button onclick="changeArea()">تغيير الخط</button></div>`;
+  const lineCard = `<div class="card line-card">
+      <h3 style="margin:0">خط ${IB.esc(area.name)}</h3>
+      <h4>مواعيد الانطلاق من الموقع</h4>${IB.timesChips(area.times)}
+      ${(area.stops || []).length ? `<h4>خط المسير</h4>${IB.routeList(area.stops)}` : ""}
+    </div>
+    <div class="card contact-card"><span>مسؤول الحركة</span><span>${IB.CONTACT.movement.map(n => `<a href="tel:${n}" dir="ltr">${n}</a>`).join(" · ")}</span></div>`;
+
+  if (key !== lastKey) {
+    lastKey = key;
+    let html = chip;
+    if (last.state === "none") {
+      const coming = (last.areaTrips || [])[0];
+      html += `
+        <button class="big-btn" id="bigBtn" onclick="requestBus()">${IB.ICONS.bus}<span>أحتاج باص</span><small>اضغط مرة واحدة فقط</small></button>
+        <div class="waiting-line" id="areaLine"></div>
+        ${coming ? `<div class="card status-card"><p>يوجد باص رقم <b>${IB.esc(coming.busNumber)}</b> متجه لمنطقتك — اضغط الزر للانضمام إليه</p></div>` : ""}`;
+    } else if (last.state === "pending") {
+      html += `<div class="card status-card">
+        <div class="s-icon">${IB.ICONS.clock}</div>
+        <h2>تم تسجيل طلبك</h2>
+        <p>ترتيبك <b id="pos"></b> — طلبك ظاهر الآن عند مسؤول الحركة</p>
+        <p class="muted">سيتم إرسال باص حسب عدد الطلاب في منطقتك</p>
+        ${steps("pending")}
+        <div class="waiting-line" id="areaLine" style="margin:12px 0"></div>
+        <button class="btn ghost" onclick="cancelReq()">إلغاء الطلب</button>
+      </div>`;
+    } else if (last.state === "onTrip" && t.status === "assigned") {
+      html += `<div class="card status-card">
+        <div class="s-icon">${IB.ICONS.bus}</div>
+        <h2>تم تخصيص باص لك</h2>
+        <p>بانتظار انطلاق السائق نحو منطقتك</p>
+        ${mapBox}${busChips(t)}${steps("assigned")}
+        <button class="btn ghost" onclick="cancelReq()">إلغاء الطلب</button>
+      </div>`;
+    } else if (last.state === "onTrip" && t.status === "enroute") {
+      html += `<div class="card status-card">
+        <h2>الباص في الطريق إليك</h2>
+        <p>خرج الباص — يحتاج <b>${t.etaMinutes} دقيقة</b> للوصول</p>
+        ${IB.ring("ring")}
+        ${mapBox}${busChips(t)}${steps("enroute")}
+        <button class="btn ghost" onclick="cancelReq()">إلغاء الطلب</button>
+      </div>`;
+    } else if (last.state === "onTrip" && t.status === "waiting") {
+      html += `<div class="card status-card">
+        <h2 style="color:var(--ok)">وصل الباص! 🚌</h2>
+        <p>الباص بانتظارك الآن — سينطلق تلقائياً عند انتهاء العداد</p>
+        ${IB.ring("ring", "ok")}
+        ${mapBox}${busChips(t)}${steps("waiting")}
+      </div>`;
+    } else if (last.state === "departed") {
+      html += `<div class="card status-card">
+        <div class="s-icon">${IB.ICONS.flag}</div>
+        <h2>انطلق الباص نحو الجامعة</h2>
+        <p>باص رقم <b>${IB.esc(t.busNumber)}</b> غادر المنطقة الساعة ${IB.fmtClock(t.departedAt)}</p>
+        ${steps("departed")}
+        <p class="muted">إذا لم تلحق بالباص يمكنك طلب باص جديد</p>
+        <button class="btn" style="margin-top:10px" onclick="requestBus()">${IB.ICONS.bus.replace("<svg", '<svg width="22" height="22"')} طلب باص جديد</button>
+      </div>`;
+    }
+    if (studentMap) { studentMap.destroy(); studentMap = null; }
+    document.getElementById("main").innerHTML = html + lineCard;
+    if (document.getElementById("map")) studentMap = IB.createMap("map");
+  }
+  if (studentMap && t && t.location)
+    studentMap.setBuses([{ id: t.id, lat: t.location.lat, lng: t.location.lng, label: "باص " + t.busNumber }]);
+  tickUI();
+}
+let studentMap = null;
+
+// update counters every second without re-rendering
+function tickUI() {
+  if (!last) return;
+  const elapsed = (Date.now() - lastAt) / 1000;
+  const n = last.areaPending || 0;
+  const line = document.getElementById("areaLine");
+  if (line) line.innerHTML = n ? `عدد الطلاب بانتظار باص في منطقتك: <b>${n}</b>` : "لا يوجد طلاب آخرون بالانتظار حالياً";
+  const pos = document.getElementById("pos");
+  if (pos) pos.textContent = `${last.position} من ${n}`;
+  const t = last.trip;
+  const ago = document.getElementById("gpsAgo");
+  if (ago && t && t.location) ago.textContent = "📍 موقع الباص مباشر — آخر تحديث " + IB.agoText(t.location.at - (last.serverNow - lastAt));
+  if (t && t.status === "enroute") {
+    const rem = t.etaRemainingSec - elapsed;
+    IB.setRing("ring", rem, t.etaMinutes * 60, rem > 0 ? "الوقت المتوقع للوصول" : "سيصل خلال لحظات");
+  }
+  if (t && t.status === "waiting") {
+    const rem = t.waitRemainingSec - elapsed;
+    IB.setRing("ring", rem, t.waitMinutes * 60, "متبقي على انطلاق الباص");
+    if (rem <= 0) refresh();
+  }
+}
+
+showMain();
+loadAreas().then(refresh);
+setInterval(refresh, 4000);
+setInterval(tickUI, 1000);
+setInterval(() => { if (!areaId) loadAreas(); }, 8000);
+</script>
+</body>
+</html>

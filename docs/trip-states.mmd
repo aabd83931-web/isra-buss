@@ -1,0 +1,12 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Assigned : مسؤول الحركة يرسل الباص
+    Assigned --> EnRoute : السائق «انطلقت»
+    EnRoute --> Waiting : السائق «وصلت»
+    Waiting --> Departed : انتهاء العداد (تلقائي - Scheduler thread)
+    Departed --> Completed : «تم إيصال الطلاب»
+    Assigned --> Cancelled : إلغاء
+    EnRoute --> Cancelled : إلغاء
+    Waiting --> Cancelled : إلغاء
+    Completed --> [*]
+    Cancelled --> [*]

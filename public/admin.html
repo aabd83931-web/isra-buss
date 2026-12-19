@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسؤول الحركة | إسراء باص</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9B1B30">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+<section class="hero"><div class="container">
+  <h1>لوحة مسؤول الحركة</h1>
+  <p>متابعة طلبات الطلاب وإرسال الباصات وإدارة المناطق والخطوط والسائقين</p>
+</div></section>
+
+<main class="container">
+  <div id="loginView" class="hidden">
+    <form class="card login-card" onsubmit="login(event)">
+      <div class="ico" id="loginIco"></div>
+      <h2>دخول مسؤول الحركة</h2>
+      <div class="field"><label>اسم المستخدم</label><input class="input" id="lu" autocomplete="username" required></div>
+      <div class="field"><label>كلمة المرور</label><input class="input" id="lp" type="password" autocomplete="current-password" required></div>
+      <button class="btn block">دخول</button>
+      <p class="error" id="loginErr"></p>
+    </form>
+  </div>
+
+  <div id="appView" class="hidden">
+    <section class="section">
+      <div class="stats" id="stats"></div>
+      <div class="tabs" id="tabs"></div>
+
+      <!-- لوحة الحركة -->
+      <div data-tab="board">
+        <h2 class="section-title">طلبات الطلاب حسب الخط</h2>
+        <p class="section-sub">كل ضغطة «أحتاج باص» من الطلاب تظهر هنا. اختر باصاً واضغط «إرسال» ليخرج للطلاب.</p>
+        <div class="row" style="margin-bottom:18px">
+          <input class="input" style="max-width:320px" id="boardQ" placeholder="ابحث عن خط..." oninput="boardKey='';renderBoard()">
+          <label class="checks"><label><input type="checkbox" id="onlyPending" onchange="boardKey='';renderBoard()"> الخطوط التي فيها طلبات فقط</label></label>
+        </div>
+        <div id="suggest"></div>
+        <div class="grid grid-3" id="board"></div>
+      </div>
+
+      <!-- الرحلات -->
+      <div data-tab="trips">
+        <div class="card" style="margin-bottom:18px"><h3>الخريطة المباشرة للباصات</h3>
+          <div id="liveMap" class="map big"></div>
+          <p class="muted" id="liveInfo">تظهر الباصات على الخريطة عندما يشارك السائق موقعه من جواله.</p></div>
+        <div class="card"><h3>الرحلات الجارية</h3><div class="table-wrap" id="activeTrips"></div></div>
+        <div class="card" style="margin-top:18px"><h3>سجل الرحلات</h3><div class="table-wrap" id="historyTrips"></div></div>
+      </div>
+
+      <!-- المناطق -->
+      <div data-tab="areas">
+        <div class="grid">
+          <form class="card" id="areaForm" onsubmit="saveArea(event)">
+            <h3 id="areaFormTitle">إضافة خط</h3>
+            <input type="hidden" id="areaId">
+            <div class="grid grid-2" style="gap:0 18px">
+              <div>
+                <div class="field"><label>اسم الخط / المنطقة</label><input class="input" id="areaName" required placeholder="مثال: مأدبا الشرقي"></div>
+                <div class="field"><label>مواعيد الانطلاق من الموقع</label><input class="input" id="areaTimes" dir="ltr" placeholder="06:45, 08:00, 09:00, 11:00, 01:00, 03:00">
+                  <span class="muted">افصل بين المواعيد بفاصلة. من 6:00 إلى 11:59 صباحاً، ومن 12:00 إلى 5:59 مساءً.</span></div>
+                <div class="field"><label>الوقت اللازم للوصول بعد خروج الباص (دقيقة)</label><input class="input" id="areaEta" type="number" min="1" max="240" value="15" required></div>
+              </div>
+              <div class="field"><label>خط المسير — كل محطة في سطر</label><textarea class="input" id="areaStops" placeholder="مجمع الحمايدة&#10;مسجد حمد&#10;...&#10;جامعة الإسراء"></textarea></div>
+            </div>
+            <div class="row"><button class="btn">حفظ</button><button type="button" class="btn secondary" onclick="resetArea()">جديد</button></div>
+          </form>
+          <div class="card"><div class="row" style="justify-content:space-between"><h3>الخطوط ومواعيد الانطلاق</h3>
+            <input class="input" style="max-width:280px" id="areaQ" placeholder="بحث..." oninput="renderAreas()"></div>
+            <div class="table-wrap" id="areasTable"></div></div>
+        </div>
+      </div>
+
+      <!-- الباصات -->
+      <div data-tab="buses">
+        <div class="grid grid-2">
+          <form class="card" onsubmit="saveBus(event)">
+            <h3 id="busFormTitle">إضافة باص</h3>
+            <input type="hidden" id="busId">
+            <div class="row">
+              <div class="field grow"><label>رقم الباص</label><input class="input" id="busNumber" required placeholder="مثال: 12"></div>
+              <div class="field grow"><label>عدد المقاعد</label><input class="input" id="busCap" type="number" min="1" max="100" value="40" required></div>
+            </div>
+            <div class="field"><label>الخط الذي يمشي عليه</label><input class="input" id="busLine" placeholder="مثال: خط مادبا - الجامعة"></div>
+            <div class="field"><label>السائق</label><select class="input" id="busDriver"></select></div>
+            <div class="field"><label>الخطوط التي يخدمها الباص</label><div class="checks scroll-box" id="busAreas"></div></div>
+            <div class="row"><button class="btn">حفظ</button><button type="button" class="btn secondary" onclick="resetBus()">جديد</button></div>
+          </form>
+          <div class="card"><h3>الباصات</h3><div class="table-wrap" id="busesTable"></div></div>
+        </div>
+      </div>
+
+      <!-- السائقين -->
+      <div data-tab="drivers">
+        <div class="grid grid-2">
+          <form class="card" onsubmit="saveDriver(event)">
+            <h3 id="driverFormTitle">إضافة سائق</h3>
+            <input type="hidden" id="driverId">
+            <div class="field"><label>اسم السائق</label><input class="input" id="driverName" required></div>
+            <div class="field"><label>رقم الهاتف</label><input class="input" id="driverPhone" dir="ltr" placeholder="07XXXXXXXX"></div>
+            <div class="row">
+              <div class="field grow"><label>اسم المستخدم</label><input class="input" id="driverUser" dir="ltr" required></div>
+              <div class="field grow"><label>كلمة المرور <span class="muted" id="pwHint"></span></label><input class="input" id="driverPass" dir="ltr" type="text"></div>
+            </div>
+            <div class="row"><button class="btn">حفظ</button><button type="button" class="btn secondary" onclick="resetDriver()">جديد</button></div>
+          </form>
+          <div class="card"><h3>السائقين</h3><div class="table-wrap" id="driversTable"></div></div>
+        </div>
+      </div>
+
+      <!-- التقارير -->
+      <div data-tab="reports">
+        <div class="row" style="justify-content:space-between;margin-bottom:18px">
+          <div class="row">
+            <select class="input" id="repRange" style="max-width:220px" onchange="loadReports()">
+              <option value="today">اليوم</option><option value="week">آخر 7 أيام</option>
+              <option value="month">آخر 30 يوم</option><option value="all">كل الفترات</option>
+            </select>
+          </div>
+          <button class="btn navy" onclick="downloadCsv()">⬇ تصدير Excel (CSV)</button>
+        </div>
+        <div class="stats" id="repStats"></div>
+        <div class="grid grid-2">
+          <div class="card"><h3>الخطوط الأكثر طلباً</h3><div class="bars" id="repLines"></div></div>
+          <div class="card"><h3>الطلبات حسب الساعة</h3><div class="hours" id="repHours"></div><p class="muted" id="repPeak"></p></div>
+        </div>
+      </div>
+
+      <!-- سجل العمليات -->
+      <div data-tab="activity">
+        <div class="card"><h3>سجل العمليات</h3><p class="muted">كل عملية في النظام تُسجّل هنا وفي ملف logs/israa_bus.log</p><ul class="log" id="activityList"></ul></div>
+      </div>
+
+      <!-- الإعدادات -->
+      <div data-tab="settings">
+        <div class="grid grid-2">
+          <form class="card" onsubmit="saveSettings(event)">
+            <h3>مدة الانتظار التلقائي</h3>
+            <p class="muted">عند وصول الباص للمنطقة يبدأ عداد انتظار تلقائي، وعند انتهائه ينطلق الباص.</p>
+            <div class="field"><label>المدة (دقيقة)</label><input class="input" id="waitMin" type="number" min="1" max="60" required></div>
+            <button class="btn">حفظ</button>
+          </form>
+          <form class="card" onsubmit="changePass(event)">
+            <h3>تغيير كلمة مرور مسؤول الحركة</h3>
+            <div class="field"><label>كلمة المرور الحالية</label><input class="input" id="curPass" type="password" required></div>
+            <div class="field"><label>كلمة المرور الجديدة</label><input class="input" id="newPass" type="password" minlength="6" required></div>
+            <button class="btn">تغيير</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/common.js"></script>
+<script>
+IB.chrome("admin.html");
+document.getElementById("loginIco").innerHTML = IB.ICONS.shield;
+const $ = id => document.getElementById(id);
+let D = null, DAt = 0, boardKey = "", activeKey = "";
+const chosenBus = {};               // areaId -> busId chosen in the dropdown
+let tab = localStorage.getItem("ib_admin_tab") || "board";
+
+const TABS = [["board", "لوحة الحركة"], ["trips", "الرحلات"], ["areas", "الخطوط والمواعيد"], ["buses", "الباصات"], ["drivers", "السائقين"], ["reports", "التقارير"], ["activity", "سجل العمليات"], ["settings", "الإعدادات"]];
+
+IB.onLogout = showLogin;
+function showLogin() {
+  $("loginView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("who").innerHTML = "";
+}
+async function login(e) {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  try {
+    const r = await IB.api("/api/login", { method: "POST", body: { username: $("lu").value.trim(), password: $("lp").value, role: "admin" } });
+    IB.setToken("admin", r.token);
+    $("lp").value = "";
+    await refresh();
+    setTab(tab, true);
+  } catch (ex) { $("loginErr").textContent = ex.message; }
+}
+async function logout() {
+  try { await IB.api("/api/logout", { method: "POST", role: "admin" }); } catch (e) { }
+  IB.setToken("admin", null);
+  showLogin();
+}
+
+function setTab(t, fromUser) {
+  tab = t;
+  localStorage.setItem("ib_admin_tab", t);
+  document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("hidden", el.dataset.tab !== t));
+  renderTabs();
+  if (t === "trips") setTimeout(() => { ensureLiveMap(); if (liveMap) liveMap.map.invalidateSize(); renderLiveMap(); }, 50);
+  if (fromUser && t === "reports") loadReports();
+  if (fromUser && t === "activity") loadActivity();
+}
+function renderTabs() {
+  const pend = D ? D.totalPending : 0, act = D ? D.activeTrips.length : 0;
+  $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="tab ${k === tab ? "active" : ""}" onclick="setTab('${k}', true)">${n}${
+    k === "board" && pend ? `<span class="pill">${pend}</span>` : k === "trips" && act ? `<span class="pill">${act}</span>` : ""}</button>`).join("");
+}
+
+async function call(path, method, body, okMsg) {
+  try {
+    const r = await IB.api(path, { method, body, role: "admin" });
+    if (okMsg) IB.toast(okMsg);
+    boardKey = activeKey = "";
+    await refresh();
+    return r || true;
+  } catch (e) { IB.toast(e.message, true); return null; }
+}
+
+let prevPending = null;
+async function refresh() {
+  if (!IB.getToken("admin")) return showLogin();
+  try {
+    D = await IB.api("/api/admin/overview", { role: "admin" });
+    DAt = Date.now();
+    if (prevPending !== null && D.totalPending > prevPending) IB.ding();
+    prevPending = D.totalPending;
+    render();
+  } catch (e) { if (e.status === 0) IB.toast(e.message, true); }
+}
+
+function render() {
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("who").innerHTML = `<span>مسؤول الحركة</span><button onclick="logout()">خروج</button>`;
+  const freeBuses = D.buses.filter(b => !b.busy).length;
+  $("stats").innerHTML = `
+    <div class="stat"><div class="n">${D.totalPending}</div><div class="t">طالب بانتظار باص</div></div>
+    <div class="stat navy"><div class="n">${D.activeTrips.length}</div><div class="t">رحلات جارية</div></div>
+    <div class="stat gray"><div class="n">${freeBuses} / ${D.buses.length}</div><div class="t">باصات متاحة</div></div>
+    <div class="stat gray"><div class="n">${D.drivers.length}</div><div class="t">سائقين</div></div>`;
+  setTab(tab);
+  renderSuggestions();
+  renderBoard();
+  renderTrips();
+  renderLiveMap();
+  renderAreas();
+  renderBuses();
+  renderDrivers();
+  if (document.activeElement !== $("waitMin")) $("waitMin").value = D.settings.waitMinutes;
+  tickUI();
+}
+
+// ---------------- board
+// ---------------- smart suggestions (computed by the C++ DispatchAdvisor)
+function renderSuggestions() {
+  const list = D.suggestions || [];
+  $("suggest").innerHTML = list.length ? `<div class="card suggest" style="margin-bottom:20px">
+    <h3>💡 اقتراحات النظام الذكية</h3>
+    <p class="muted" style="margin-top:-8px">الخطوط مرتبة حسب الأولوية (عدد الطلاب، مدة الانتظار، قرب موعد الرحلة)، والباص المقترح هو الأنسب لعدد الطلاب.</p>
+    ${list.map(s => `<div class="suggest-item">
+      <div><b>أرسل الباص ${IB.esc(s.busNumber)}</b> (${s.capacity} مقعد) إلى <b>${IB.esc(s.areaName)}</b>
+        <div class="muted">${IB.esc(s.reason)}</div></div>
+      <div class="row"><span class="score" title="درجة الأولوية">${s.score}</span>
+        <button class="btn small" onclick="applySuggestion(${s.areaId}, ${s.busId}, this)">تنفيذ</button></div>
+    </div>`).join("")}</div>` : "";
+}
+async function applySuggestion(areaId, busId, btn) {
+  btn.disabled = true;
+  const r = await call("/api/admin/dispatch", "POST", { areaId, busId });
+  if (r) IB.toast(`تم إرسال الباص ${r.busNumber} إلى ${r.areaName} مع ${r.riderCount} طالب`);
+  btn.disabled = false;
+}
+
+// ---------------- live map
+let liveMap = null;
+function ensureLiveMap() { if (!liveMap && $("liveMap")) liveMap = IB.createMap("liveMap"); }
+function renderLiveMap() {
+  if (!D || tab !== "trips") return;
+  ensureLiveMap();
+  const withLoc = D.activeTrips.filter(t => t.location);
+  if (liveMap) liveMap.setBuses(withLoc.map(t => ({ id: t.id, lat: t.location.lat, lng: t.location.lng,
+    label: `باص ${t.busNumber} — ${t.areaName} (${t.statusText})` })));
+  $("liveInfo").textContent = withLoc.length
+    ? `${withLoc.length} باص يظهر على الخريطة من أصل ${D.activeTrips.length} رحلة جارية`
+    : "تظهر الباصات على الخريطة عندما يشارك السائق موقعه من جواله.";
+}
+
+// ---------------- reports
+async function loadReports() {
+  try {
+    const r = await IB.api("/api/admin/reports?range=" + $("repRange").value, { role: "admin" });
+    const t = r.totals;
+    $("repStats").innerHTML = `
+      <div class="stat"><div class="n">${t.requests}</div><div class="t">طلب «أحتاج باص»</div></div>
+      <div class="stat navy"><div class="n">${t.trips}</div><div class="t">رحلة (${t.cancelled} ملغاة)</div></div>
+      <div class="stat navy"><div class="n">${t.students}</div><div class="t">طالب تم نقلهم</div></div>
+      <div class="stat gray"><div class="n">${t.avgWaitMinutes} <small style="font-size:16px">د</small></div><div class="t">متوسط انتظار الطالب</div></div>
+      <div class="stat gray"><div class="n">${t.avgTravelMinutes} <small style="font-size:16px">د</small></div><div class="t">متوسط وصول الباص (${t.avgDelayMinutes >= 0 ? "+" : ""}${t.avgDelayMinutes} عن المتوقع)</div></div>`;
+    const max = Math.max(1, ...r.perLine.map(l => l.requests));
+    $("repLines").innerHTML = r.perLine.length ? r.perLine.slice(0, 15).map(l => `<div class="bar-row">
+        <span>${IB.esc(l.name)}</span><span class="track"><span class="fill" style="width:${l.requests / max * 100}%;display:block"></span></span>
+        <span class="num">${l.requests}</span></div>`).join("") : `<p class="empty">لا يوجد بيانات في هذه الفترة</p>`;
+    const hours = r.perHour, hmax = Math.max(1, ...hours);
+    const shown = [...Array(24).keys()].filter(h => h >= 6 && h <= 18 || hours[h] > 0);
+    $("repHours").innerHTML = shown.map(h => `<div class="h ${h === t.peakHour ? "peak" : ""}">
+        <b>${hours[h] || ""}</b><i style="height:${hours[h] / hmax * 100}%"></i><span>${h}</span></div>`).join("");
+    $("repPeak").textContent = t.peakHour >= 0 ? `ساعة الذروة: ${t.peakHour}:00` : "";
+  } catch (e) { IB.toast(e.message, true); }
+}
+async function downloadCsv() {
+  try {
+    const res = await fetch("/api/admin/reports/export.csv?range=" + $("repRange").value,
+      { headers: { Authorization: "Bearer " + IB.getToken("admin") } });
+    if (!res.ok) throw new Error("تعذر إنشاء التقرير");
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: `israa-bus-report-${$("repRange").value}.csv` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) { IB.toast(e.message, true); }
+}
+
+// ---------------- activity log
+const ACT_ICON = { dispatch: "🚌", start: "▶️", arrive: "📍", depart: "⏱️", complete: "✅", cancel: "✖️", edit: "✏️", system: "⚙️" };
+async function loadActivity() {
+  try {
+    const list = await IB.api("/api/admin/activity", { role: "admin" });
+    $("activityList").innerHTML = list.length ? list.map(e => `<li>
+      <time>${new Date(e.at).toLocaleString("ar-JO", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" })}</time>
+      <div>${ACT_ICON[e.type] || "•"} <span class="who">${IB.esc(e.actor)}</span>${IB.esc(e.text)}</div></li>`).join("")
+      : `<p class="empty">لا يوجد عمليات بعد</p>`;
+  } catch (e) { IB.toast(e.message, true); }
+}
+
+function renderBoard() {
+  const key = JSON.stringify([D.areas, D.buses.map(b => [b.id, b.busy, b.number, b.driverId, b.areaIds])]);
+  if (key === boardKey) return;
+  boardKey = key;
+  const free = D.buses.filter(b => !b.busy);
+  const q = $("boardQ").value.trim(), only = $("onlyPending").checked;
+  const areas = D.areas.filter(a => (!q || a.name.includes(q)) && (!only || a.pending || a.activeTrips))
+    .sort((a, b) => b.pending - a.pending || b.activeTrips - a.activeTrips);
+  $("board").innerHTML = areas.length ? areas.map(a => {
+    const serving = free.filter(b => b.areaIds.includes(a.id));
+    const others = free.filter(b => !b.areaIds.includes(a.id));
+    const opt = b => `<option value="${b.id}" ${chosenBus[a.id] == b.id ? "selected" : ""}>باص ${IB.esc(b.number)} — ${b.capacity} مقعد${b.driverName ? " — " + IB.esc(b.driverName) : " (بدون سائق)"}</option>`;
+    return `<div class="card area-card ${a.pending ? "hot" : ""}">
+      <div class="top"><span class="name">${IB.esc(a.name)}</span><span class="muted">${IB.ICONS.clock.replace("<svg", '<svg width="16" height="16" style="vertical-align:-3px"')} ${a.etaMinutes} د للوصول</span></div>
+      <div class="bignum">${a.pending}<small>طالب بالانتظار</small></div>
+      <div class="muted">${IB.nextLabel(a.times)}</div>
+      <div class="muted">${a.pending ? `يحتاج تقريباً <b>${a.busesNeeded}</b> باص` : "لا يوجد طلبات حالياً"}${a.activeTrips ? ` · <b style="color:var(--ok)">${a.activeTrips} باص في الطريق</b>` : ""}</div>
+      <div class="row">
+        <select class="input grow" onchange="chosenBus[${a.id}]=this.value">
+          ${free.length ? "" : "<option value=''>لا يوجد باص متاح</option>"}
+          ${serving.length ? `<optgroup label="باصات هذا الخط">${serving.map(opt).join("")}</optgroup>` : ""}
+          ${others.length ? `<optgroup label="باصات أخرى">${others.map(opt).join("")}</optgroup>` : ""}
+        </select>
+        <button class="btn" ${free.length ? "" : "disabled"} onclick="dispatchBus(${a.id}, this)">إرسال باص</button>
+      </div>
+    </div>`;
+  }).join("") : `<div class="card"><p class="empty">${D.areas.length ? "لا توجد خطوط مطابقة" : "أضف الخطوط أولاً من تبويب «الخطوط والمواعيد»."}</p></div>`;
+}
+async function dispatchBus(areaId, btn) {
+  const sel = btn.parentElement.querySelector("select");
+  const busId = Number(sel.value);
+  if (!busId) return IB.toast("اختر باصاً", true);
+  btn.disabled = true;
+  const r = await call("/api/admin/dispatch", "POST", { areaId, busId });
+  if (r) { delete chosenBus[areaId]; IB.toast(`تم إرسال الباص ${r.busNumber} إلى ${r.areaName} مع ${r.riderCount} طالب`); }
+  btn.disabled = false;
+}
+
+// ---------------- trips
+function tripTimer(t) { return `<span id="tt-${t.id}" dir="ltr"></span>`; }
+function renderTrips() {
+  const key = JSON.stringify(D.activeTrips.map(t => [t.id, t.status, t.riderCount])) + D.history.length;
+  if (key === activeKey) return;
+  activeKey = key;
+  $("activeTrips").innerHTML = D.activeTrips.length ? `<table>
+    <tr><th>الباص</th><th>المنطقة</th><th>السائق</th><th>الطلاب</th><th>الحالة</th><th>العداد</th><th></th></tr>
+    ${D.activeTrips.map(t => `<tr>
+      <td><b>${IB.esc(t.busNumber)}</b><div class="muted">${IB.esc(t.busLine)}</div></td>
+      <td>${IB.esc(t.areaName)}</td>
+      <td>${IB.esc(t.driverName)}<div class="muted" dir="ltr">${IB.esc(t.driverPhone)}</div></td>
+      <td>${t.riderCount} / ${t.capacity}</td>
+      <td>${IB.badge(t.status)}</td>
+      <td>${tripTimer(t)}</td>
+      <td>${["assigned", "enroute", "waiting"].includes(t.status)
+        ? `<button class="btn small danger" onclick="if(confirm('إلغاء الرحلة؟ سيعود الطلاب لقائمة الانتظار'))call('/api/admin/trips/${t.id}/cancel','POST',undefined,'تم إلغاء الرحلة')">إلغاء</button>`
+        : `<button class="btn small secondary" onclick="call('/api/admin/trips/${t.id}/finish','POST',undefined,'تم إنهاء الرحلة')">إنهاء</button>`}</td>
+    </tr>`).join("")}</table>` : `<p class="empty">لا توجد رحلات جارية</p>`;
+  $("historyTrips").innerHTML = D.history.length ? `<table>
+    <tr><th>الباص</th><th>المنطقة</th><th>السائق</th><th>الطلاب</th><th>الحالة</th><th>الإرسال</th><th>الانطلاق</th></tr>
+    ${D.history.map(t => `<tr><td>${IB.esc(t.busNumber)}</td><td>${IB.esc(t.areaName)}</td><td>${IB.esc(t.driverName)}</td>
+      <td>${t.riderCount}</td><td>${IB.badge(t.status)}</td><td>${IB.fmtClock(t.createdAt)}</td><td>${IB.fmtClock(t.departedAt)}</td></tr>`).join("")}
+    </table>` : `<p class="empty">لا يوجد</p>`;
+}
+function tickUI() {
+  if (!D) return;
+  const el = (Date.now() - DAt) / 1000;
+  for (const t of D.activeTrips) {
+    const span = $("tt-" + t.id);
+    if (!span) continue;
+    if (t.status === "enroute") span.textContent = "يصل خلال " + IB.fmt(t.etaRemainingSec - el);
+    else if (t.status === "waiting") {
+      const rem = t.waitRemainingSec - el;
+      span.textContent = "ينطلق خلال " + IB.fmt(rem);
+      if (rem <= 0) refresh();
+    } else span.textContent = "—";
+  }
+}
+
+// ---------------- areas
+function renderAreas() {
+  const q = $("areaQ").value.trim();
+  const list = q ? D.areas.filter(a => a.name.includes(q) || (a.stops || []).some(s => s.includes(q))) : D.areas;
+  $("areasTable").innerHTML = list.length ? `<table><tr><th>الخط</th><th>خط المسير</th><th>مواعيد الانطلاق</th><th>الوصول</th><th>بالانتظار</th><th></th></tr>
+    ${list.map(a => `<tr><td><b>${IB.esc(a.name)}</b></td>
+    <td class="muted" style="max-width:360px">${(a.stops || []).map(IB.esc).join(" ← ") || "—"}</td>
+    <td>${IB.timesChips(a.times)}</td><td>${a.etaMinutes} د</td><td>${a.pending}</td>
+    <td><div class="row"><button class="btn small secondary" onclick="editArea(${a.id})">تعديل</button>
+    <button class="btn small danger" onclick="delArea(${a.id})">حذف</button></div></td></tr>`).join("")}</table>`
+    : `<p class="empty">لا يوجد خطوط</p>`;
+}
+function resetArea() {
+  $("areaId").value = ""; $("areaName").value = ""; $("areaEta").value = 15; $("areaTimes").value = ""; $("areaStops").value = "";
+  $("areaFormTitle").textContent = "إضافة خط";
+}
+function editArea(id) {
+  const a = D.areas.find(x => x.id === id);
+  $("areaId").value = a.id; $("areaName").value = a.name; $("areaEta").value = a.etaMinutes;
+  $("areaTimes").value = IB.sortedTimes(a.times).join(", ");
+  $("areaStops").value = (a.stops || []).join("\n");
+  $("areaFormTitle").textContent = "تعديل خط: " + a.name;
+  $("areaForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("areaName").focus({ preventScroll: true });
+}
+async function saveArea(e) {
+  e.preventDefault();
+  const id = $("areaId").value;
+  const body = {
+    name: $("areaName").value, etaMinutes: Number($("areaEta").value),
+    times: $("areaTimes").value.split(/[,،\s]+/).filter(Boolean),
+    stops: $("areaStops").value.split("\n").map(x => x.trim()).filter(Boolean),
+  };
+  if (await call(id ? `/api/admin/areas/${id}` : "/api/admin/areas", id ? "PUT" : "POST", body, "تم الحفظ")) resetArea();
+}
+function delArea(id) {
+  const a = D.areas.find(x => x.id === id);
+  if (confirm(`حذف خط ${a.name}؟ سيتم حذف طلبات الطلاب فيه.`)) call(`/api/admin/areas/${id}`, "DELETE", undefined, "تم الحذف");
+}
+
+// ---------------- buses
+function renderBuses() {
+  const sel = $("busDriver"), cur = sel.value;
+  sel.innerHTML = `<option value="0">— بدون سائق —</option>` + D.drivers.map(d => `<option value="${d.id}">${IB.esc(d.name)}</option>`).join("");
+  sel.value = cur || "0";
+  const box = $("busAreas");
+  const checked = new Set([...box.querySelectorAll("input:checked")].map(i => Number(i.value)));
+  box.innerHTML = D.areas.map(a => `<label><input type="checkbox" value="${a.id}" ${checked.has(a.id) ? "checked" : ""}>${IB.esc(a.name)}</label>`).join("") || `<span class="muted">أضف خطوطاً أولاً</span>`;
+  const areaName = id => (D.areas.find(a => a.id === id) || {}).name || "";
+  $("busesTable").innerHTML = D.buses.length ? `<table><tr><th>الباص</th><th>اسم الخط والخطوط التي يخدمها</th><th>السائق</th><th>الحالة</th><th></th></tr>
+    ${D.buses.map(b => `<tr><td><b>${IB.esc(b.number)}</b><div class="muted">${b.capacity} مقعد</div></td>
+      <td>${IB.esc(b.line) || "—"}<div class="muted">${b.areaIds.map(areaName).map(IB.esc).join("، ")}</div></td>
+      <td>${IB.esc(b.driverName) || '<span class="muted">بدون</span>'}</td>
+      <td>${b.busy ? IB.badge(b.tripStatus) : '<span class="badge b-waiting">متاح</span>'}</td>
+      <td><div class="row"><button class="btn small secondary" onclick="editBus(${b.id})">تعديل</button>
+      <button class="btn small danger" onclick="delBus(${b.id})">حذف</button></div></td></tr>`).join("")}</table>`
+    : `<p class="empty">لا يوجد باصات</p>`;
+}
+function resetBus() {
+  $("busId").value = ""; $("busNumber").value = ""; $("busCap").value = 40; $("busLine").value = ""; $("busDriver").value = "0";
+  $("busAreas").querySelectorAll("input").forEach(i => i.checked = false);
+  $("busFormTitle").textContent = "إضافة باص";
+}
+function editBus(id) {
+  const b = D.buses.find(x => x.id === id);
+  $("busId").value = b.id; $("busNumber").value = b.number; $("busCap").value = b.capacity; $("busLine").value = b.line;
+  $("busDriver").value = String(b.driverId || 0);
+  $("busAreas").querySelectorAll("input").forEach(i => i.checked = b.areaIds.includes(Number(i.value)));
+  $("busFormTitle").textContent = "تعديل باص رقم " + b.number;
+  $("busNumber").focus();
+}
+async function saveBus(e) {
+  e.preventDefault();
+  const id = $("busId").value;
+  const body = {
+    number: $("busNumber").value, capacity: Number($("busCap").value), line: $("busLine").value,
+    driverId: Number($("busDriver").value),
+    areaIds: [...$("busAreas").querySelectorAll("input:checked")].map(i => Number(i.value)),
+  };
+  if (await call(id ? `/api/admin/buses/${id}` : "/api/admin/buses", id ? "PUT" : "POST", body, "تم الحفظ")) resetBus();
+}
+function delBus(id) {
+  const b = D.buses.find(x => x.id === id);
+  if (confirm(`حذف الباص رقم ${b.number}؟`)) call(`/api/admin/buses/${id}`, "DELETE", undefined, "تم الحذف");
+}
+
+// ---------------- drivers
+function renderDrivers() {
+  const busesOf = id => D.buses.filter(b => b.driverId === id).map(b => b.number).join("، ");
+  $("driversTable").innerHTML = D.drivers.length ? `<table><tr><th>السائق</th><th>اسم المستخدم</th><th>الباص</th><th></th></tr>
+    ${D.drivers.map(d => `<tr><td><b>${IB.esc(d.name)}</b><div class="muted" dir="ltr" style="text-align:right">${IB.esc(d.phone)}</div></td>
+      <td dir="ltr" style="text-align:right">${IB.esc(d.username)}</td><td>${IB.esc(busesOf(d.id)) || "—"}</td>
+      <td><div class="row"><button class="btn small secondary" onclick="editDriver(${d.id})">تعديل</button>
+      <button class="btn small danger" onclick="delDriver(${d.id})">حذف</button></div></td></tr>`).join("")}</table>`
+    : `<p class="empty">لا يوجد سائقين</p>`;
+}
+function resetDriver() {
+  ["driverId", "driverName", "driverPhone", "driverUser", "driverPass"].forEach(i => $(i).value = "");
+  $("driverPass").required = true; $("pwHint").textContent = "";
+  $("driverFormTitle").textContent = "إضافة سائق";
+}
+function editDriver(id) {
+  const d = D.drivers.find(x => x.id === id);
+  $("driverId").value = d.id; $("driverName").value = d.name; $("driverPhone").value = d.phone; $("driverUser").value = d.username; $("driverPass").value = "";
+  $("driverPass").required = false; $("pwHint").textContent = "(اتركها فارغة لعدم التغيير)";
+  $("driverFormTitle").textContent = "تعديل السائق: " + d.name;
+  $("driverName").focus();
+}
+async function saveDriver(e) {
+  e.preventDefault();
+  const id = $("driverId").value;
+  const body = { name: $("driverName").value, phone: $("driverPhone").value, username: $("driverUser").value, password: $("driverPass").value };
+  if (await call(id ? `/api/admin/drivers/${id}` : "/api/admin/drivers", id ? "PUT" : "POST", body, "تم الحفظ")) resetDriver();
+}
+function delDriver(id) {
+  const d = D.drivers.find(x => x.id === id);
+  if (confirm(`حذف السائق ${d.name}؟`)) call(`/api/admin/drivers/${id}`, "DELETE", undefined, "تم الحذف");
+}
+
+// ---------------- settings
+function saveSettings(e) { e.preventDefault(); call("/api/admin/settings", "POST", { waitMinutes: Number($("waitMin").value) }, "تم حفظ الإعدادات"); }
+async function changePass(e) {
+  e.preventDefault();
+  if (await call("/api/admin/password", "POST", { current: $("curPass").value, newPassword: $("newPass").value }, "تم تغيير كلمة المرور")) {
+    $("curPass").value = $("newPass").value = "";
+  }
+}
+
+resetDriver();
+setTab(tab);
+refresh();
+setInterval(() => { if (IB.getToken("admin")) refresh(); }, 4000);
+setInterval(() => { if (IB.getToken("admin") && tab === "reports") loadReports(); }, 30000);
+setInterval(() => { if (IB.getToken("admin") && tab === "activity") loadActivity(); }, 8000);
+if (IB.getToken("admin") && tab === "reports") loadReports();
+if (IB.getToken("admin") && tab === "activity") loadActivity();
+setInterval(tickUI, 1000);
+</script>
+</body>
+</html>

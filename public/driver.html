@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واجهة السائق | إسراء باص</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9B1B30">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+<section class="hero"><div class="container">
+  <h1>واجهة السائق</h1>
+  <p id="heroSub">سجّل دخولك لعرض رحلاتك</p>
+</div></section>
+
+<main class="container">
+  <div id="loginView" class="hidden">
+    <form class="card login-card" onsubmit="login(event)">
+      <div class="ico" id="loginIco"></div>
+      <h2>تسجيل دخول السائق</h2>
+      <div class="field"><label>اسم المستخدم</label><input class="input" id="u" autocomplete="username" required></div>
+      <div class="field"><label>كلمة المرور</label><input class="input" id="p" type="password" autocomplete="current-password" required></div>
+      <button class="btn block">دخول</button>
+      <p class="error" id="loginErr"></p>
+    </form>
+  </div>
+
+  <div id="appView" class="hidden">
+    <section class="section">
+      <h2 class="section-title">رحلتك الحالية</h2>
+      <div class="rule"></div>
+      <div id="trips" class="grid"></div>
+    </section>
+    <section class="section">
+      <div class="grid grid-2">
+        <div class="card"><h3>باصاتي</h3><div id="buses"></div></div>
+        <div class="card"><h3>آخر الرحلات المكتملة</h3><div id="history"></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/common.js"></script>
+<script>
+IB.chrome("driver.html");
+document.getElementById("loginIco").innerHTML = IB.ICONS.wheel;
+let data = null, dataAt = 0, lastKey = "";
+
+IB.onLogout = showLogin;
+function showLogin() {
+  document.getElementById("loginView").classList.remove("hidden");
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("who").innerHTML = "";
+  document.getElementById("heroSub").textContent = "سجّل دخولك لعرض رحلاتك";
+}
+async function login(e) {
+  e.preventDefault();
+  const err = document.getElementById("loginErr");
+  err.textContent = "";
+  try {
+    const r = await IB.api("/api/login", { method: "POST", body: { username: u.value.trim(), password: p.value, role: "driver" } });
+    IB.setToken("driver", r.token);
+    p.value = "";
+    start();
+  } catch (ex) { err.textContent = ex.message; }
+}
+async function logout() {
+  try { await IB.api("/api/logout", { method: "POST", role: "driver" }); } catch (e) { }
+  IB.setToken("driver", null);
+  showLogin();
+}
+
+async function refresh() {
+  if (!IB.getToken("driver")) return showLogin();
+  try {
+    const prev = data;
+    data = await IB.api("/api/driver/me", { role: "driver" });
+    dataAt = Date.now();
+    if (prev) {
+      const before = new Set(prev.trips.map(t => t.id));
+      if (data.trips.some(t => !before.has(t.id))) { IB.ding(); IB.toast("لديك رحلة جديدة من مسؤول الحركة"); }
+    }
+    render();
+  } catch (e) { if (e.status === 0) IB.toast(e.message, true); }
+}
+
+async function act(id, action, confirmMsg) {
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  try {
+    await IB.api(`/api/driver/trips/${id}/${action}`, { method: "POST", role: "driver" });
+    lastKey = "";
+    refresh();
+  } catch (e) { IB.toast(e.message, true); }
+}
+
+function tripCard(t) {
+  let body = "";
+  if (t.status === "assigned") {
+    body = `<p>تم تخصيص رحلة إلى <b>${IB.esc(t.areaName)}</b>. عند خروجك اضغط الزر ليظهر للطلاب أنك تحتاج <b>${t.etaMinutes} دقيقة</b> للوصول.</p>
+      <button class="btn driver-action" onclick="act(${t.id},'start')">${IB.ICONS.bus.replace("<svg", '<svg width="30" height="30"')} انطلقت نحو ${IB.esc(t.areaName)}</button>`;
+  } else if (t.status === "enroute") {
+    body = `${IB.ring("ring-" + t.id)}
+      <p style="text-align:center">الطلاب يرون الآن أن الباص في الطريق</p>
+      <button class="btn driver-action navy" onclick="act(${t.id},'arrive')">${IB.ICONS.pin.replace("<svg", '<svg width="30" height="30"')} وصلت إلى المنطقة</button>`;
+  } else if (t.status === "waiting") {
+    body = `${IB.ring("ring-" + t.id, "ok")}
+      <p style="text-align:center"><b>انتظار تلقائي</b> — سينطلق الباص تلقائياً عند انتهاء العداد</p>`;
+  } else if (t.status === "departed") {
+    body = `<p>انتهى وقت الانتظار وانطلق الباص نحو الجامعة الساعة ${IB.fmtClock(t.departedAt)}.</p>
+      <button class="btn driver-action" onclick="act(${t.id},'complete','تأكيد وصول الطلاب إلى الجامعة؟')">${IB.ICONS.check.replace("<svg", '<svg width="30" height="30"')} تم إيصال الطلاب للجامعة</button>`;
+  }
+  return `<div class="card">
+    <div class="trip-head"><h3 style="margin:0">رحلة إلى ${IB.esc(t.areaName)}</h3>${IB.badge(t.status)}</div>
+    <div class="bus-info" style="justify-content:flex-start">
+      <div class="chip"><small>رقم الباص</small>${IB.esc(t.busNumber)}</div>
+      ${t.busLine ? `<div class="chip"><small>الخط</small>${IB.esc(t.busLine)}</div>` : ""}
+      <div class="chip"><small>عدد الطلاب</small>${t.riderCount} / ${t.capacity}</div>
+      <div class="chip"><small>مدة الوصول</small>${t.etaMinutes} د</div>
+      <div class="chip"><small>مدة الانتظار</small>${t.waitMinutes} د</div>
+    </div>
+    ${body}
+    <div class="gps" id="gps-${t.id}"></div>
+    ${(t.stops || []).length ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">خط المسير (${t.stops.length} محطة)</summary><div style="margin-top:8px">${IB.routeList(t.stops)}</div></details>` : ""}
+  </div>`;
+}
+
+function render() {
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("who").innerHTML = `<span>${IB.esc(data.driver.name)}</span><button onclick="logout()">خروج</button>`;
+  document.getElementById("heroSub").textContent = `أهلاً ${data.driver.name}`;
+
+  const key = JSON.stringify(data.trips.map(t => [t.id, t.status, t.riderCount]));
+  if (key !== lastKey) {
+    lastKey = key;
+    document.getElementById("trips").innerHTML = data.trips.length ? data.trips.map(tripCard).join("") :
+      `<div class="card status-card" style="margin:auto"><div class="s-icon">${IB.ICONS.clock}</div>
+       <h2>لا توجد رحلات حالياً</h2><p>ستظهر هنا الرحلة فور إرسالها من مسؤول الحركة</p></div>`;
+  }
+  document.getElementById("buses").innerHTML = data.buses.length ? `<div class="table-wrap"><table>
+    <tr><th>الباص</th><th>الخط</th><th>السعة</th></tr>
+    ${data.buses.map(b => `<tr><td><b>${IB.esc(b.number)}</b></td><td>${IB.esc(b.line)}</td><td>${b.capacity}</td></tr>`).join("")}
+    </table></div>` : `<p class="empty">لم يتم ربطك بأي باص بعد</p>`;
+  document.getElementById("history").innerHTML = data.history.length ? `<div class="table-wrap"><table>
+    <tr><th>المنطقة</th><th>الباص</th><th>الطلاب</th><th>الانطلاق</th></tr>
+    ${data.history.map(t => `<tr><td>${IB.esc(t.areaName)}</td><td>${IB.esc(t.busNumber)}</td><td>${t.riderCount}</td><td>${IB.fmtClock(t.departedAt)}</td></tr>`).join("")}
+    </table></div>` : `<p class="empty">لا يوجد</p>`;
+  manageGps();
+  tickUI();
+}
+
+// ---------------- GPS: the driver's phone shares the bus position during the trip
+let watchId = null, lastPos = null, lastSent = 0, lastOk = 0, gpsError = "";
+function gpsTripId() {
+  const t = data && data.trips.find(t => ["assigned", "enroute", "waiting", "departed"].includes(t.status));
+  return t ? t.id : null;
+}
+function manageGps() {
+  const id = gpsTripId();
+  if (!id) {
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    return;
+  }
+  if (!("geolocation" in navigator)) { gpsError = "الجهاز لا يدعم تحديد الموقع"; return; }
+  if (!window.isSecureContext) { gpsError = "مشاركة الموقع تحتاج فتح الصفحة عبر localhost أو HTTPS"; return; }
+  if (watchId !== null) return;
+  watchId = navigator.geolocation.watchPosition(
+    p => { lastPos = p.coords; gpsError = ""; sendPos(); },
+    err => { gpsError = err.code === 1 ? "تم رفض إذن الموقع — اسمح للمتصفح بالوصول للموقع" : "تعذر تحديد الموقع"; },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+}
+async function sendPos() {
+  const id = gpsTripId();
+  if (!id || !lastPos || Date.now() - lastSent < 10000) return;
+  lastSent = Date.now();
+  try {
+    await IB.api(`/api/driver/trips/${id}/location`, { method: "POST", role: "driver", body: { lat: lastPos.latitude, lng: lastPos.longitude } });
+    lastOk = Date.now();
+  } catch (e) { gpsError = e.message; }
+}
+function gpsUI() {
+  const id = gpsTripId();
+  const el = id && document.getElementById("gps-" + id);
+  if (!el) return;
+  if (gpsError) { el.className = "gps off"; el.textContent = "📍 " + gpsError; }
+  else if (lastOk) { el.className = "gps on"; el.textContent = "📍 يتم مشاركة موقع الباص مع الطلاب — آخر إرسال " + IB.agoText(lastOk); }
+  else { el.className = "gps"; el.textContent = "📍 جاري تحديد الموقع..."; }
+}
+
+function tickUI() {
+  sendPos();
+  gpsUI();
+  if (!data) return;
+  const elapsed = (Date.now() - dataAt) / 1000;
+  for (const t of data.trips) {
+    if (t.status === "enroute") {
+      const rem = t.etaRemainingSec - elapsed;
+      IB.setRing("ring-" + t.id, rem, t.etaMinutes * 60, rem > 0 ? "الوقت المتوقع للوصول" : "تجاوزت الوقت المتوقع");
+    } else if (t.status === "waiting") {
+      const rem = t.waitRemainingSec - elapsed;
+      IB.setRing("ring-" + t.id, rem, t.waitMinutes * 60, "متبقي على الانطلاق");
+      if (rem <= 0) refresh();
+    }
+  }
+}
+
+function start() { refresh(); }
+start();
+setInterval(() => { if (IB.getToken("driver")) refresh(); }, 4000);
+setInterval(tickUI, 1000);
+</script>
+</body>
+</html>
