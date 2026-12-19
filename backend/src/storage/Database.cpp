@@ -3,12 +3,21 @@
 #include "ib/core/Sha256.h"
 #include "ib/data/DefaultLines.h"
 
+#include <cstdlib>
 #include <fstream>
 #include <map>
 
 namespace ib {
 
 namespace fs = std::filesystem;
+
+/// First admin password: ADMIN_PASSWORD from the environment (used when the site is
+/// published online), otherwise the classroom default "admin123".
+static std::string initialAdminPassword() {
+    const char* env = std::getenv("ADMIN_PASSWORD");
+    if (env && std::string(env).size() >= 6) return env;
+    return "admin123";
+}
 
 Database::Database(fs::path file) : file_(std::move(file)) {}
 
@@ -31,7 +40,7 @@ void Database::seed() {
     dataVersion_ = kDataVersion;
 
     auto admin = std::make_unique<Admin>(newId(), "مسؤول الحركة", "admin");
-    admin->setPassword("admin123");
+    admin->setPassword(initialAdminPassword());
     users.add(std::move(admin));
 
     loadDefaultLines();
@@ -132,7 +141,7 @@ void Database::load() {
     // make sure there is always an admin account
     if (!users.findIf([](const std::unique_ptr<User>& u) { return u->role() == Role::Admin; })) {
         auto admin = std::make_unique<Admin>(newId(), "مسؤول الحركة", "admin");
-        admin->setPassword("admin123");
+        admin->setPassword(initialAdminPassword());
         users.add(std::move(admin));
     }
     if (oldVersion < kDataVersion) {
